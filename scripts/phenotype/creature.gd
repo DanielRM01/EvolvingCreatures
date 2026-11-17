@@ -312,6 +312,23 @@ func _muscle_torque(u: float, ang: float, err: float, rel_w: float, lim: float, 
 ## when a joint is bent about several axes at once; for a one-axis joint it is simply
 ## target - angle. e0 = index of the joint's first effector.
 func _servo_error(e0: int, pi: int, node: MorphNode, parent: CreaturePart) -> Vector3:
+	var target := servo_target(e0, node)
+	var current: Basis = joint_frames[pi].inverse() * parent.global_basis.orthonormalized().inverse() \
+		* parts[pi].global_basis.orthonormalized()
+	var q := (Basis.from_euler(target) * current.inverse()).get_rotation_quaternion()
+	if q.w < 0.0:
+		q = -q  # take the short way round
+	var v := Vector3(q.x, q.y, q.z)
+	var s := v.length()
+	if s < 1e-6:
+		return v * 2.0
+	return v / s * (2.0 * atan2(s, q.w))
+
+
+## The joint pose the brain currently asks for, as Euler angles in the joint frame
+## (same convention as the joint-angle sensors). Each effector u of the joint chooses
+## a target on its axis: u * SERVO_TARGET_RANGE * limit. e0 = the joint's first effector.
+func servo_target(e0: int, node: MorphNode) -> Vector3:
 	var axes: Array = MorphNode.JOINT_AXES[node.joint_type]
 	var target := Vector3.ZERO
 	var limit := Vector3.ONE
@@ -325,16 +342,7 @@ func _servo_error(e0: int, pi: int, node: MorphNode, parent: CreaturePart) -> Ve
 	if bend > SERVO_TARGET_RANGE:
 		target.x *= SERVO_TARGET_RANGE / bend
 		target.y *= SERVO_TARGET_RANGE / bend
-	var current: Basis = joint_frames[pi].inverse() * parent.global_basis.orthonormalized().inverse() \
-		* parts[pi].global_basis.orthonormalized()
-	var q := (Basis.from_euler(target) * current.inverse()).get_rotation_quaternion()
-	if q.w < 0.0:
-		q = -q  # take the short way round
-	var v := Vector3(q.x, q.y, q.z)
-	var s := v.length()
-	if s < 1e-6:
-		return v * 2.0
-	return v / s * (2.0 * atan2(s, q.w))
+	return target
 
 
 ## SERVO mode, step 2: the muscle is a spring-damper on that error:
