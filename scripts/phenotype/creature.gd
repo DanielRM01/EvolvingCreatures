@@ -10,6 +10,16 @@ const MAX_JOINT_GAP := 0.3    # joint pulled apart -> blow-up
 const JOINT_DAMPING := 0.02   # fraction of max torque per rad/s of joint speed
 const MAX_JOINT_SPEED := 8.0  # rad/s at which a muscle can no longer add torque
 
+## How an effector's output u in [-1, 1] drives its joint axis.
+##   TORQUE: u sets the muscle torque directly (Sims 1994): torque = u * max strength.
+##   SERVO:  u sets a target angle inside the joint's range, and a torque-limited
+##           spring-damper muscle drives the limb towards it (better-joints branch).
+enum MuscleMode { TORQUE, SERVO }
+const MUSCLE_MODE := MuscleMode.TORQUE
+const SERVO_TARGET_RANGE := 0.9    # target = u * this * joint limit (stays off the hard stop)
+const SERVO_RESPONSE_HZ := 3.0     # how fast a limb follows its target, the same for every limb size
+const SERVO_DAMPING_RATIO := 0.7   # 1 = critically damped; 0.7 = quick with almost no overshoot
+
 var genome: Genome
 var ph
 var brain: Brain
@@ -190,26 +200,34 @@ func control_step(dt: float) -> void:
 			var ax: int = MorphNode.JOINT_AXES[node.joint_type][brain.eff_dof[e]]
 			var parent: CreaturePart = parts[spec.parent]
 			var axis: Vector3 = (parent.global_basis * joint_frames[pi])[ax]
-			var u: float = brain.eff_out[e]
-			# A muscle cannot keep pushing a joint past its limit: fade the torque
-			# out near the limit (pushing against a hard limit pumps energy into
-			# the physics solver, which evolution would happily exploit).
 			var lim: float = node.joint_limits[brain.eff_dof[e]]
 			var ang: float = brain.sensors[pi * GeneParams.SENSOR_SLOTS + brain.eff_dof[e]]
-			if u * ang > 0.0:
-				u *= clampf((lim - absf(ang)) / (0.3 * lim), 0.0, 1.0)
-			# Muscle force-velocity relation (Hill-type): a muscle cannot produce
-			# force while it already shortens at its maximum speed. Stops tiny,
-			# over-strong limbs from spinning up and slamming into their limits.
 			var rel_w: float = (parts[pi].angular_velocity - parent.angular_velocity).dot(axis)
-			if u * rel_w > 0.0:
-				u *= clampf(1.0 - absf(rel_w) / MAX_JOINT_SPEED, 0.0, 1.0)
-			# Viscous joint damping (internal, so it can only remove energy).
-			var tq: Vector3 = axis * (u * max_strength[pi] - JOINT_DAMPING * max_strength[pi] * rel_w)
+			# Internal torque: equal and opposite on the two parts, like a real muscle.
+			var tq: Vector3 = axis * _muscle_torque(brain.eff_out[e], ang, rel_w, lim, max_strength[pi])
 			parts[pi].apply_torque(tq)
 			parent.apply_torque(-tq)
 	if env.viscosity > 0.0:
 		_apply_viscous_drag()
+
+
+## Torque (N·m, along the joint axis) one muscle applies for effector output u.
+## ang = current joint angle on this axis (rad), rel_w = joint speed on this axis
+## (rad/s), lim = the joint's +/- limit on this axis, strength = max torque.
+func _muscle_torque(u: float, ang: float, rel_w: float, lim: float, strength: float) -> float:
+	# TORQUE mode (Sims 1994). SERVO mode is added in the next step.
+	# A muscle cannot keep pushing a joint past its limit: fade the torque
+	# out near the limit (pushing against a hard limit pumps energy into
+	# the physics solver, which evolution would happily exploit).
+	if u * ang > 0.0:
+		u *= clampf((lim - absf(ang)) / (0.3 * lim), 0.0, 1.0)
+	# Muscle force-velocity relation (Hill-type): a muscle cannot produce
+	# force while it already shortens at its maximum speed. Stops tiny,
+	# over-strong limbs from spinning up and slamming into their limits.
+	if u * rel_w > 0.0:
+		u *= clampf(1.0 - absf(rel_w) / MAX_JOINT_SPEED, 0.0, 1.0)
+	# Viscous joint damping (internal, so it can only remove energy).
+	return u * strength - JOINT_DAMPING * strength * rel_w
 
 
 ## Sims 4: "For each exposed moving surface, a viscous force resists the normal
