@@ -16,9 +16,9 @@ const MAX_JOINT_SPEED := 8.0  # rad/s at which a muscle can no longer add torque
 ##           spring-damper muscle drives the limb towards it (better-joints branch).
 enum MuscleMode { TORQUE, SERVO }
 const MUSCLE_MODE := MuscleMode.TORQUE
-const SERVO_TARGET_RANGE := 0.9    # target = u * this * joint limit (stays off the hard stop)
-const SERVO_RESPONSE_HZ := 3.0     # how fast a limb follows its target, the same for every limb size
-const SERVO_DAMPING_RATIO := 0.7   # 1 = critically damped; 0.7 = quick with almost no overshoot
+const SERVO_TARGET_RANGE := 0.9   # target = u * this * joint limit (stays off the hard stop)
+const SERVO_RESPONSE_HZ := 3.0    # how fast a limb follows its target, the same for every limb size
+const SERVO_DAMPING_RATIO := 0.7  # 1 = critically damped; 0.7 = quick with almost no overshoot
 
 var genome: Genome
 var ph
@@ -29,6 +29,10 @@ var joint_frames: Array = []        # Basis of the joint frame in the parent's l
 var anchor_a := PackedVector3Array()  # joint anchor in parent-local coords
 var anchor_b := PackedVector3Array()  # joint anchor in child-local coords
 var max_strength := PackedFloat32Array()
+## Per joint (indexed like parts; the root has none): moment of inertia (kg·m²) of the
+## limb hanging from it, i.e. this part and every part below it, about the joint
+## frame's X, Y and Z axes through the hinge. It is the load the joint's muscle moves.
+var joint_inertia := PackedVector3Array()
 var total_mass := 0.0
 var valid := true
 var invalid_reason := ""
@@ -124,6 +128,37 @@ func build(p_genome: Genome, p_ph, p_env, layer_bit: int) -> void:
 		anchor_a[i] = pspec.xform.affine_inverse() * spec.joint_xform.origin
 		anchor_b[i] = spec.xform.affine_inverse() * spec.joint_xform.origin
 		max_strength[i] = STRENGTH_K * maxf(_cross_area(spec.dims), _cross_area(pspec.dims))
+	joint_inertia.resize(parts.size())
+	joint_inertia[0] = Vector3.ZERO
+	for i in range(1, parts.size()):
+		joint_inertia[i] = _limb_inertia(i)
+
+
+## Moment of inertia of the limb hanging from joint i about each axis of the joint
+## frame, taken through the hinge point, in the rest pose. The limb is part i plus all
+## its descendants: parts are grown depth-first, so those are the parts that follow i
+## while they are deeper than it. Each box contributes its own inertia about its
+## centre (m (a^2 + b^2) / 12 on its local axes) plus m * (distance from the axis)^2.
+func _limb_inertia(i: int) -> Vector3:
+	var joint: Transform3D = ph.parts[i].joint_xform
+	var depth: int = ph.parts[i].depth
+	var result := Vector3.ZERO
+	var j := i
+	while j < ph.parts.size() and (j == i or ph.parts[j].depth > depth):
+		var spec = ph.parts[j]
+		var m: float = parts[j].mass
+		var d: Vector3 = spec.dims
+		var box := Vector3(d.y * d.y + d.z * d.z, d.x * d.x + d.z * d.z, d.x * d.x + d.y * d.y) * (m / 12.0)
+		var r: Vector3 = spec.xform.origin - joint.origin
+		var to_box: Basis = spec.xform.basis.orthonormalized().transposed()
+		for a in 3:
+			var axis: Vector3 = joint.basis[a].normalized()
+			var la: Vector3 = to_box * axis   # the joint axis expressed in the box's frame
+			var about_centre: float = la.x * la.x * box.x + la.y * la.y * box.y + la.z * la.z * box.z
+			var off_axis: float = r.length_squared() - pow(r.dot(axis), 2)
+			result[a] += about_centre + m * off_axis
+		j += 1
+	return result
 
 
 func _set_axis_limit(j: Generic6DOFJoint3D, axis: int, free: bool, lim: float) -> void:
