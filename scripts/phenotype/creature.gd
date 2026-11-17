@@ -15,7 +15,7 @@ const MAX_JOINT_SPEED := 8.0  # rad/s at which a muscle can no longer add torque
 ##   SERVO:  u sets a target angle inside the joint's range, and a torque-limited
 ##           spring-damper muscle drives the limb towards it (better-joints branch).
 enum MuscleMode { TORQUE, SERVO }
-const MUSCLE_MODE := MuscleMode.TORQUE
+const MUSCLE_MODE := MuscleMode.SERVO
 const SERVO_TARGET_RANGE := 0.9   # target = u * this * joint limit (stays off the hard stop)
 const SERVO_RESPONSE_HZ := 3.0    # how fast a limb follows its target, the same for every limb size
 const SERVO_DAMPING_RATIO := 0.7  # 1 = critically damped; 0.7 = quick with almost no overshoot
@@ -141,24 +141,47 @@ func build(p_genome: Genome, p_ph, p_env, layer_bit: int) -> void:
 ## centre (m (a^2 + b^2) / 12 on its local axes) plus m * (distance from the axis)^2.
 func _limb_inertia(i: int) -> Vector3:
 	var joint: Transform3D = ph.parts[i].joint_xform
-	var depth: int = ph.parts[i].depth
 	var result := Vector3.ZERO
-	var j := i
-	while j < ph.parts.size() and (j == i or ph.parts[j].depth > depth):
-		var spec = ph.parts[j]
-		var m: float = parts[j].mass
-		var d: Vector3 = spec.dims
-		var box := Vector3(d.y * d.y + d.z * d.z, d.x * d.x + d.z * d.z, d.x * d.x + d.y * d.y) * (m / 12.0)
-		var r: Vector3 = spec.xform.origin - joint.origin
-		var to_box: Basis = spec.xform.basis.orthonormalized().transposed()
+	for j in _limb_parts(i):
 		for a in 3:
-			var axis: Vector3 = joint.basis[a].normalized()
-			var la: Vector3 = to_box * axis   # the joint axis expressed in the box's frame
-			var about_centre: float = la.x * la.x * box.x + la.y * la.y * box.y + la.z * la.z * box.z
-			var off_axis: float = r.length_squared() - pow(r.dot(axis), 2)
-			result[a] += about_centre + m * off_axis
+			result[a] += _part_inertia_about(j, ph.parts[j].xform, joint.origin, joint.basis[a].normalized())
+	return result
+
+
+## The same quantity in the CURRENT pose, about one world-space axis through the
+## current hinge point. The servo muscles use this: a limb's inertia about a fixed
+## joint axis changes as it moves. Straight, turning it about its twist axis only spins
+## it (tiny inertia); bent, the same axis swings the whole limb (much larger inertia).
+func _limb_inertia_now(i: int, hinge: Vector3, axis: Vector3) -> float:
+	var total := 0.0
+	for j in _limb_parts(i):
+		total += _part_inertia_about(j, parts[j].global_transform, hinge, axis)
+	return total
+
+
+## Part i and all parts below it. Parts are grown depth-first, so those are the parts
+## that follow i while they are deeper than it.
+func _limb_parts(i: int) -> Array:
+	var result := [i]
+	var depth: int = ph.parts[i].depth
+	var j := i + 1
+	while j < ph.parts.size() and ph.parts[j].depth > depth:
+		result.append(j)
 		j += 1
 	return result
+
+
+## Inertia of part j's box (placed at xform) about the line through `pivot` along the
+## unit vector `axis`: its own inertia about its centre (m (a^2 + b^2) / 12 on its local
+## axes) plus m * (distance of its centre from the line)^2.
+func _part_inertia_about(j: int, xform: Transform3D, pivot: Vector3, axis: Vector3) -> float:
+	var m: float = parts[j].mass
+	var d: Vector3 = ph.parts[j].dims
+	var box := Vector3(d.y * d.y + d.z * d.z, d.x * d.x + d.z * d.z, d.x * d.x + d.y * d.y) * (m / 12.0)
+	var la: Vector3 = xform.basis.orthonormalized().transposed() * axis   # the axis in the box's frame
+	var r: Vector3 = xform.origin - pivot
+	return la.x * la.x * box.x + la.y * la.y * box.y + la.z * la.z * box.z \
+		+ m * (r.length_squared() - pow(r.dot(axis), 2))
 
 
 func _set_axis_limit(j: Generic6DOFJoint3D, axis: int, free: bool, lim: float) -> void:
@@ -228,6 +251,8 @@ func control_step(dt: float) -> void:
 	brain.step(dt * 0.5)
 	brain.step(dt * 0.5)
 	if effectors_enabled:
+		var servo_part := -1
+		var servo_error := Vector3.ZERO
 		for e in brain.eff_part.size():
 			var pi: int = brain.eff_part[e]
 			var spec = ph.parts[pi]
@@ -238,8 +263,18 @@ func control_step(dt: float) -> void:
 			var lim: float = node.joint_limits[brain.eff_dof[e]]
 			var ang: float = brain.sensors[pi * GeneParams.SENSOR_SLOTS + brain.eff_dof[e]]
 			var rel_w: float = (parts[pi].angular_velocity - parent.angular_velocity).dot(axis)
+			# SERVO: the error is computed once per joint, from all of its effectors
+			# together (a part's effectors are consecutive, starting with DOF 0), and
+			# the load is the limb's inertia about this axis in its current pose.
+			var load := 0.0
+			if MUSCLE_MODE == MuscleMode.SERVO:
+				if pi != servo_part:
+					servo_part = pi
+					servo_error = _servo_error(e, pi, node, parent)
+				load = _limb_inertia_now(pi, parent.global_transform * anchor_a[pi], axis.normalized())
 			# Internal torque: equal and opposite on the two parts, like a real muscle.
-			var tq: Vector3 = axis * _muscle_torque(brain.eff_out[e], ang, rel_w, lim, max_strength[pi])
+			var tq: Vector3 = axis * _muscle_torque(brain.eff_out[e], ang, servo_error[ax], rel_w, lim,
+				max_strength[pi], load)
 			parts[pi].apply_torque(tq)
 			parent.apply_torque(-tq)
 	if env.viscosity > 0.0:
@@ -247,10 +282,14 @@ func control_step(dt: float) -> void:
 
 
 ## Torque (N·m, along the joint axis) one muscle applies for effector output u.
-## ang = current joint angle on this axis (rad), rel_w = joint speed on this axis
-## (rad/s), lim = the joint's +/- limit on this axis, strength = max torque.
-func _muscle_torque(u: float, ang: float, rel_w: float, lim: float, strength: float) -> float:
-	# TORQUE mode (Sims 1994). SERVO mode is added in the next step.
+## ang = current joint angle on this axis (rad), err = SERVO angle error on this axis
+## (rad, from _servo_error), rel_w = joint speed on this axis (rad/s), lim = the
+## joint's +/- limit on this axis, strength = max torque, inertia = moment of inertia
+## of the limb about this axis (kg·m², see joint_inertia).
+func _muscle_torque(u: float, ang: float, err: float, rel_w: float, lim: float, strength: float, inertia: float) -> float:
+	if MUSCLE_MODE == MuscleMode.SERVO:
+		return _servo_torque(err, rel_w, strength, inertia)
+	# TORQUE mode (Sims 1994).
 	# A muscle cannot keep pushing a joint past its limit: fade the torque
 	# out near the limit (pushing against a hard limit pumps energy into
 	# the physics solver, which evolution would happily exploit).
@@ -263,6 +302,58 @@ func _muscle_torque(u: float, ang: float, rel_w: float, lim: float, strength: fl
 		u *= clampf(1.0 - absf(rel_w) / MAX_JOINT_SPEED, 0.0, 1.0)
 	# Viscous joint damping (internal, so it can only remove energy).
 	return u * strength - JOINT_DAMPING * strength * rel_w
+
+
+## SERVO mode, step 1: where should the limb be, and how far is it from there?
+## Each effector u of the joint chooses a target angle on its axis inside the joint's
+## range (target = u * SERVO_TARGET_RANGE * limit). The error is the rotation that
+## takes the limb from its current pose to the target pose, as a rotation vector in
+## the joint frame (axis * angle). Unlike subtracting Euler angles, this stays correct
+## when a joint is bent about several axes at once; for a one-axis joint it is simply
+## target - angle. e0 = index of the joint's first effector.
+func _servo_error(e0: int, pi: int, node: MorphNode, parent: CreaturePart) -> Vector3:
+	var axes: Array = MorphNode.JOINT_AXES[node.joint_type]
+	var target := Vector3.ZERO
+	var limit := Vector3.ONE
+	for k in axes.size():
+		target[axes[k]] = clampf(brain.eff_out[e0 + k], -1.0, 1.0) * SERVO_TARGET_RANGE * node.joint_limits[k]
+		limit[axes[k]] = node.joint_limits[k]
+	# The physics engine limits a joint's two bend axes (X, Y) together, as a cone, not
+	# as a square. Keep a combined bend target inside that cone, so a muscle never pushes
+	# the limb against its hard stop.
+	var bend := Vector2(target.x / limit.x, target.y / limit.y).length()
+	if bend > SERVO_TARGET_RANGE:
+		target.x *= SERVO_TARGET_RANGE / bend
+		target.y *= SERVO_TARGET_RANGE / bend
+	var current: Basis = joint_frames[pi].inverse() * parent.global_basis.orthonormalized().inverse() \
+		* parts[pi].global_basis.orthonormalized()
+	var q := (Basis.from_euler(target) * current.inverse()).get_rotation_quaternion()
+	if q.w < 0.0:
+		q = -q  # take the short way round
+	var v := Vector3(q.x, q.y, q.z)
+	var s := v.length()
+	if s < 1e-6:
+		return v * 2.0
+	return v / s * (2.0 * atan2(s, q.w))
+
+
+## SERVO mode, step 2: the muscle is a spring-damper on that error:
+##     torque = stiffness * error - damping * joint speed
+## Stiffness and damping are sized from the limb's inertia so that every limb, big or
+## small, follows its target at SERVO_RESPONSE_HZ with SERVO_DAMPING_RATIO
+## (stiffness = I w^2, damping = 2 zeta I w, w = 2 pi * response). The torque is capped
+## at the muscle's strength (Sims: proportional to cross-section area), so a limb that
+## is too heavy for its muscle simply cannot reach its target.
+func _servo_torque(err: float, rel_w: float, strength: float, inertia: float) -> float:
+	var w := TAU * SERVO_RESPONSE_HZ
+	var stiffness := inertia * w * w
+	var damping := 2.0 * SERVO_DAMPING_RATIO * inertia * w
+	var torque := clampf(stiffness * err - damping * rel_w, -strength, strength)
+	# Keep the force-velocity (Hill) cap as a safety net: a muscle cannot add torque
+	# in the direction it is already turning at MAX_JOINT_SPEED.
+	if torque * rel_w > 0.0:
+		torque *= clampf(1.0 - absf(rel_w) / MAX_JOINT_SPEED, 0.0, 1.0)
+	return torque
 
 
 ## Sims 4: "For each exposed moving surface, a viscous force resists the normal
