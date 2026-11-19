@@ -24,6 +24,12 @@ const LIMIT_STRENGTH_K := 5.0     # a joint limit can push back with this many t
 ## Jolt turns joint motors the opposite way to Godot's angle convention (Godot's
 ## Jolt module notes it: "Jolt is CCW but Godot is CW"), so motor speeds are negated.
 const MOTOR_SIGN := -1.0
+## A real muscle needs time to switch on and off (activation dynamics): the brain's
+## output u drives the muscle's activation through a first-order lag with this time
+## constant (s). Without it, evolution finds brains whose outputs flip sign every step,
+## so the limbs buzz at ~30 Hz and the creature vibrates itself along the ground
+## instead of walking. 0.05 s keeps rhythms of a few Hz but cuts that buzz to ~1/10.
+const MUSCLE_ACTIVATION_TIME := 0.05
 
 var genome: Genome
 var ph
@@ -39,6 +45,7 @@ var total_mass := 0.0
 var valid := true
 var invalid_reason := ""
 var effectors_enabled := false
+var activation := PackedFloat32Array()  # SERVO: per effector, the muscle activation (lagged u)
 
 static var _materials := {}
 
@@ -201,6 +208,13 @@ func control_step(dt: float) -> void:
 			brain.sensors[base + 3 + f] = pc[f] if env.contact_sensors else 0.0
 	brain.step(dt * 0.5)
 	brain.step(dt * 0.5)
+	# Muscle activation follows the brain's output with a lag (starts relaxed, at 0).
+	if activation.size() != brain.eff_out.size():
+		activation.resize(brain.eff_out.size())
+		activation.fill(0.0)
+	var follow := 1.0 - exp(-dt / MUSCLE_ACTIVATION_TIME)
+	for e in brain.eff_out.size():
+		activation[e] += (brain.eff_out[e] - activation[e]) * follow
 	if MUSCLE_MODE == MuscleMode.SERVO:
 		_drive_motors()
 	elif effectors_enabled:
@@ -304,13 +318,13 @@ func _servo_error(e0: int, pi: int, node: MorphNode, parent: CreaturePart) -> Ve
 
 ## The joint pose the brain currently asks for, as Euler angles in the joint frame
 ## (same convention as the joint-angle sensors and the limits). Each effector u of the
-## joint chooses a target on its axis: u * SERVO_TARGET_RANGE * limit.
-## e0 = the joint's first effector.
+## joint chooses a target on its axis: a * SERVO_TARGET_RANGE * limit, where a is the
+## muscle's activation (u after the activation lag). e0 = the joint's first effector.
 func servo_target(e0: int, node: MorphNode) -> Vector3:
 	var axes: Array = MorphNode.JOINT_AXES[node.joint_type]
 	var target := Vector3.ZERO
 	for k in axes.size():
-		target[axes[k]] = clampf(brain.eff_out[e0 + k], -1.0, 1.0) * SERVO_TARGET_RANGE * node.joint_limits[k]
+		target[axes[k]] = clampf(activation[e0 + k], -1.0, 1.0) * SERVO_TARGET_RANGE * node.joint_limits[k]
 	return target
 
 
