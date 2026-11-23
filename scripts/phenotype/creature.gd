@@ -46,6 +46,7 @@ var valid := true
 var invalid_reason := ""
 var effectors_enabled := false
 var activation := PackedFloat32Array()  # SERVO: per effector, the muscle activation (lagged u)
+var prev_xform: Array = []  # WATER: each part's transform one step ago (for drag)
 
 static var _materials := {}
 
@@ -233,7 +234,7 @@ func control_step(dt: float) -> void:
 			parts[pi].apply_torque(tq)
 			parent.apply_torque(-tq)
 	if env.viscosity > 0.0:
-		_apply_viscous_drag()
+		_apply_viscous_drag(dt)
 
 
 ## TORQUE mode (Sims 1994): torque (N·m, along the joint axis) one muscle applies for
@@ -258,13 +259,17 @@ func _muscle_torque(u: float, ang: float, rel_w: float, lim: float, strength: fl
 ## torque cap. The physics engine solves it inside its constraint solver, together with
 ## contacts and the other joints, so the torque it applies is equal and opposite on the
 ## two parts (like a real muscle) and stays stable for any limb size, unlike a spring
-## computed in script from an estimate of the limb's inertia. Each step, per axis:
-##  - Past the joint limit: turn back at LIMIT_RESPONSE_HZ * overshoot, with up to
-##    LIMIT_STRENGTH_K x muscle strength (Sims 1994 enforced limits with spring forces).
-##  - Muscle active: turn toward the target at SERVO_RESPONSE_HZ * error, at most
-##    MAX_JOINT_SPEED (a muscle's maximum contraction speed) and with at most the muscle's
-##    strength (Sims: proportional to cross-section area), so a limb that is too heavy
-##    for its muscle cannot reach its target.
+## computed in script from an estimate of the limb's inertia. Each step, per joint:
+##  - Muscle active: turn toward the muscle's target pose at SERVO_RESPONSE_HZ * error,
+##    at most MAX_JOINT_SPEED (a muscle's maximum contraction speed) and with at most
+##    the muscle's strength (Sims: proportional to cross-section area), so a limb that
+##    is too heavy for its muscle cannot reach its target.
+##  - Past a joint limit: turn back at LIMIT_RESPONSE_HZ * error with up to
+##    LIMIT_STRENGTH_K x muscle strength (Sims 1994 enforced limits with spring forces),
+##    toward the muscle's target if the muscle is active (it always lies inside the
+##    limits), otherwise toward the nearest pose inside the limits. Aiming at the limit
+##    itself while the muscle is active would leave the joint a hair past it for good,
+##    and the muscle would never get control back.
 ##  - Otherwise the motor is off (zero torque) and the joint swings freely.
 func _drive_motors() -> void:
 	var S := GeneParams.SENSOR_SLOTS
@@ -277,36 +282,44 @@ func _drive_motors() -> void:
 		while e0 < brain.eff_part.size() and brain.eff_part[e0] < i:
 			e0 += 1
 		var active := effectors_enabled and e0 < brain.eff_part.size() and brain.eff_part[e0] == i
-		var err := _servo_error(e0, i, node, parts[ph.parts[i].parent]) if active else Vector3.ZERO
+		var limited := Vector3.ZERO  # the current pose, clamped into the joint's limits
+		var over := false
+		for k in axes.size():
+			var ang: float = brain.sensors[i * S + k]
+			var lim: float = node.joint_limits[k]
+			limited[axes[k]] = clampf(ang, -lim, lim)
+			over = over or absf(ang) > lim
+		var speed := Vector3.ZERO
+		var torque := 0.0
+		if over or active:
+			var target := servo_target(e0, node) if active else limited
+			speed = _pose_error(target, i, parts[ph.parts[i].parent]) \
+				* TAU * (LIMIT_RESPONSE_HZ if over else SERVO_RESPONSE_HZ)
+			if over:
+				torque = LIMIT_STRENGTH_K * max_strength[i]
+			else:
+				torque = max_strength[i]
+				speed = speed.limit_length(MAX_JOINT_SPEED)
 		var j: Generic6DOFJoint3D = joints[i]
 		for k in axes.size():
 			var ax: int = axes[k]
-			var ang: float = brain.sensors[i * S + k]
-			var lim: float = node.joint_limits[k]
-			var over := ang - clampf(ang, -lim, lim)
-			var speed := 0.0
-			var torque := 0.0
-			if over != 0.0:
-				speed = -TAU * LIMIT_RESPONSE_HZ * over
-				torque = LIMIT_STRENGTH_K * max_strength[i]
-			elif active:
-				speed = clampf(TAU * SERVO_RESPONSE_HZ * err[ax], -MAX_JOINT_SPEED, MAX_JOINT_SPEED)
-				torque = max_strength[i]
-			j.set("angular_motor_%s/target_velocity" % "xyz"[ax], MOTOR_SIGN * speed)
+			j.set("angular_motor_%s/target_velocity" % "xyz"[ax], MOTOR_SIGN * speed[ax])
 			j.set("angular_motor_%s/force_limit" % "xyz"[ax], torque)
 
 
-## Where should the limb be, and how far is it from there? Each effector u of the joint
-## chooses a target angle on its axis inside the joint's range (servo_target). The error
-## is the rotation that takes the limb from its current pose to the target pose, as a
-## rotation vector in the joint frame (axis * angle). Unlike subtracting Euler angles,
-## this stays correct when a joint is bent about several axes at once; for a one-axis
-## joint it is simply target - angle. e0 = index of the joint's first effector.
-func _servo_error(e0: int, pi: int, node: MorphNode, parent: CreaturePart) -> Vector3:
-	var target := servo_target(e0, node)
+## How far is the limb from a target pose (Euler angles in the joint frame, like the
+## sensors)? The answer is the rotation that takes the limb from its current pose to the
+## target, as a rotation vector (axis * angle). Unlike subtracting Euler angles, this
+## stays correct when a joint is bent about several axes at once.
+## It is expressed on the CHILD part's joint axes, because Jolt's joint motors turn the
+## joint about those (the axes of the child's joint frame, which move with the limb). On
+## the parent's axes the motors would push slightly the wrong way once a joint is bent
+## about two axes, fight the joint's locked axis, and the solver would leave behind
+## phantom velocity (most visible in water, where it turned into fake thrust).
+func _pose_error(target: Vector3, pi: int, parent: CreaturePart) -> Vector3:
 	var current: Basis = joint_frames[pi].inverse() * parent.global_basis.orthonormalized().inverse() \
 		* parts[pi].global_basis.orthonormalized()
-	var q := (Basis.from_euler(target) * current.inverse()).get_rotation_quaternion()
+	var q := (current.inverse() * Basis.from_euler(target)).get_rotation_quaternion()
 	if q.w < 0.0:
 		q = -q  # take the short way round
 	var v := Vector3(q.x, q.y, q.z)
@@ -331,21 +344,34 @@ func servo_target(e0: int, node: MorphNode) -> Vector3:
 ## Sims 4: "For each exposed moving surface, a viscous force resists the normal
 ## component of its velocity, proportional to its surface area and normal
 ## velocity magnitude."
-func _apply_viscous_drag() -> void:
+## The face velocity is measured from how far the face really moved during the last
+## physics step, not from the velocity the engine reports. Without solver artefacts the
+## two are the same (Jolt moves a body by exactly its velocity each step); but when a
+## joint constraint keeps a "phantom" velocity that it then undoes with position
+## corrections, the reported velocity would push on the water for motion that never
+## happened, and evolution would swim on that free thrust.
+func _apply_viscous_drag(dt: float) -> void:
 	var k: float = env.viscosity
-	for b in parts:
-		var basis: Basis = b.global_basis
-		var lv: Vector3 = b.linear_velocity
-		var av: Vector3 = b.angular_velocity
-		var d: Vector3 = b.half * 2.0
-		for ax in 3:
-			var area: float = d[(ax + 1) % 3] * d[(ax + 2) % 3]
-			for sgn in [1.0, -1.0]:
-				var n: Vector3 = basis[ax] * sgn
-				var r: Vector3 = n * b.half[ax]
-				var vn: float = (lv + av.cross(r)).dot(n)
-				if vn > 0.0:
-					b.apply_force(-k * area * vn * n, r)
+	var first := prev_xform.size() != parts.size()
+	if first:
+		prev_xform.resize(parts.size())
+	for pi in parts.size():
+		var b: CreaturePart = parts[pi]
+		var xf: Transform3D = b.global_transform
+		if not first:
+			var pxf: Transform3D = prev_xform[pi]
+			var basis := xf.basis.orthonormalized()
+			var d: Vector3 = b.half * 2.0
+			for ax in 3:
+				var area: float = d[(ax + 1) % 3] * d[(ax + 2) % 3]
+				for sgn in [1.0, -1.0]:
+					var face := Vector3.ZERO  # face centre in the part's own frame
+					face[ax] = sgn * b.half[ax]
+					var n: Vector3 = basis[ax] * sgn
+					var vn: float = (xf * face - pxf * face).dot(n) / dt
+					if vn > 0.0:
+						b.apply_force(-k * area * vn * n, xf * face - xf.origin)
+		prev_xform[pi] = xf
 
 
 ## Detect physics blow-ups (energy leaks would otherwise be exploited by evolution).
