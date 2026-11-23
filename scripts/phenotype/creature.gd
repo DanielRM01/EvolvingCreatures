@@ -30,7 +30,14 @@ const MOTOR_SIGN := -1.0
 ## so the limbs buzz at ~30 Hz and the creature vibrates itself along the ground
 ## instead of walking. 0.05 s keeps rhythms of a few Hz but cuts that buzz to ~1/10.
 const MUSCLE_ACTIVATION_TIME := 0.05
-
+## A real muscle is springy, not rigid: the torque it can put out grows with how far its
+## joint is from the target, reaching full strength at this distance (rad). Close to its
+## target a muscle gives a little under outside forces, so a fin or leg bends one way on
+## the power stroke and another on the recovery stroke. With Sims' water drag a limb
+## that moves rigidly back and forth along the same path gets no net thrust, so without
+## this give swimmers can barely swim.
+const MUSCLE_FULL_ERROR := 0.25
+const MUSCLE_MIN_STRENGTH := 0.05  # fraction of strength a muscle keeps at its target
 var genome: Genome
 var ph
 var brain: Brain
@@ -263,7 +270,8 @@ func _muscle_torque(u: float, ang: float, rel_w: float, lim: float, strength: fl
 ##  - Muscle active: turn toward the muscle's target pose at SERVO_RESPONSE_HZ * error,
 ##    at most MAX_JOINT_SPEED (a muscle's maximum contraction speed) and with at most
 ##    the muscle's strength (Sims: proportional to cross-section area), so a limb that
-##    is too heavy for its muscle cannot reach its target.
+##    is too heavy for its muscle cannot reach its target. The torque cap grows with the
+##    error up to full strength at MUSCLE_FULL_ERROR, so the muscle is springy.
 ##  - Past a joint limit: turn back at LIMIT_RESPONSE_HZ * error with up to
 ##    LIMIT_STRENGTH_K x muscle strength (Sims 1994 enforced limits with spring forces),
 ##    toward the muscle's target if the muscle is active (it always lies inside the
@@ -293,12 +301,12 @@ func _drive_motors() -> void:
 		var torque := 0.0
 		if over or active:
 			var target := servo_target(e0, node) if active else limited
-			speed = _pose_error(target, i, parts[ph.parts[i].parent]) \
-				* TAU * (LIMIT_RESPONSE_HZ if over else SERVO_RESPONSE_HZ)
+			var err := _pose_error(target, i, parts[ph.parts[i].parent])
+			speed = err * TAU * (LIMIT_RESPONSE_HZ if over else SERVO_RESPONSE_HZ)
 			if over:
 				torque = LIMIT_STRENGTH_K * max_strength[i]
 			else:
-				torque = max_strength[i]
+				torque = max_strength[i] * clampf(err.length() / MUSCLE_FULL_ERROR, MUSCLE_MIN_STRENGTH, 1.0)
 				speed = speed.limit_length(MAX_JOINT_SPEED)
 		var j: Generic6DOFJoint3D = joints[i]
 		for k in axes.size():
