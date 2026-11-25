@@ -29,6 +29,8 @@ window/stretch/scale=1.25
 3d/physics_engine="Jolt Physics"
 3d/default_linear_damp=0.05
 3d/default_angular_damp=0.05
+jolt_physics_3d/simulation/velocity_steps=20
+jolt_physics_3d/simulation/position_steps=4
 
 [rendering]
 

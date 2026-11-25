@@ -8,7 +8,9 @@ extends Node3D
 ## would exploit as sliding.
 ## Also reports "phantom" joint velocity: the joint speed the physics engine reports
 ## minus the speed at which the joint pose really changes (should be ~0).
-## Run: Godot --headless --path . res://tests/physics_audit.tscn -- [--seed=1] [--n=30]
+## In water (--env=water) there is no ground and no gravity: a creature whose muscles
+## hold still cannot swim, so any travel there is free thrust.
+## Run: Godot --headless --path . res://tests/physics_audit.tscn -- [--seed=1] [--n=30] [--env=water]
 ## Each creature prints one line; the last line counts those that moved more than
 ## MOVE_TOL between SETTLE_TIME and END_TIME.
 
@@ -33,7 +35,8 @@ func _ready() -> void:
 	var n := int(args.get("n", "30"))
 	env = SimEnvironment.new()
 	add_child(env)
-	env.setup(SimEnvironment.Kind.LAND, false)
+	var water := str(args.get("env", "land")) == "water"
+	env.setup(SimEnvironment.Kind.WATER if water else SimEnvironment.Kind.LAND, false)
 	GeneParams.rng.seed = seed
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed * 7 + 3
@@ -49,7 +52,8 @@ func _ready() -> void:
 		var k := crs.size()
 		var cr := Creature.new()
 		add_child(cr)
-		cr.position = Vector3((k % 6) * 8.0, 0.02 - Creature.rest_min_y(ph), (k / 6) * 8.0)
+		var y := env.spawn_height() - (Creature.rest_min_y(ph) if env.has_ground else 0.0)
+		cr.position = Vector3((k % 6) * 8.0, y, (k / 6) * 8.0)
 		cr.build(g, ph, env, 1 + k)  # own collision layer, like the evolution batches
 		cr.effectors_enabled = true
 		crs.append(cr)
@@ -103,7 +107,8 @@ func _physics_process(delta: float) -> void:
 	for c in crs.size():
 		var cr: Creature = crs[c]
 		var d: Vector3 = cr.center_of_mass() - start_com[c]
-		d.y = 0.0
+		if env.has_ground:
+			d.y = 0.0  # on land only horizontal travel counts (it can still sink a bit)
 		if d.length() > MOVE_TOL:
 			moved += 1
 		var joints := []
