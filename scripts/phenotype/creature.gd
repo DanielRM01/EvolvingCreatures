@@ -277,7 +277,10 @@ func _muscle_torque(u: float, ang: float, rel_w: float, lim: float, strength: fl
 ##    toward the muscle's target if the muscle is active (it always lies inside the
 ##    limits), otherwise toward the nearest pose inside the limits. Aiming at the limit
 ##    itself while the muscle is active would leave the joint a hair past it for good,
-##    and the muscle would never get control back.
+##    and the muscle would never get control back. It turns back no faster than
+##    MAX_JOINT_SPEED, like a muscle: uncapped, a joint held past its limit (say, by two
+##    limbs pushing into each other) chattered against the contact at 60 Hz, and
+##    swimmers evolved to use that chatter as thrust.
 ##  - Otherwise the motor is off (zero torque) and the joint swings freely.
 func _drive_motors() -> void:
 	var S := GeneParams.SENSOR_SLOTS
@@ -307,7 +310,7 @@ func _drive_motors() -> void:
 				torque = LIMIT_STRENGTH_K * max_strength[i]
 			else:
 				torque = max_strength[i] * clampf(err.length() / MUSCLE_FULL_ERROR, MUSCLE_MIN_STRENGTH, 1.0)
-				speed = speed.limit_length(MAX_JOINT_SPEED)
+			speed = speed.limit_length(MAX_JOINT_SPEED)
 		var j: Generic6DOFJoint3D = joints[i]
 		for k in axes.size():
 			var ax: int = axes[k]
