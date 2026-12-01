@@ -11,6 +11,7 @@ signal load_requested(path: String)
 
 var env_option: OptionButton
 var pop_spin: SpinBox
+var sym_check: CheckBox
 var seed_spin: SpinBox
 var trial_spin: SpinBox
 var pause_btn: Button
@@ -51,6 +52,10 @@ func _ready() -> void:
 	env_option.add_item("Land (walking)", SimEnvironment.Kind.LAND)
 	env_option.add_item("Water (swimming)", SimEnvironment.Kind.WATER)
 	_row(grid, "Environment", env_option)
+	sym_check = CheckBox.new()
+	sym_check.text = "symmetric gene (mirrored twins)"
+	sym_check.tooltip_text = "Off = Sims (1994). On = connections may grow a mirrored twin limb that moves in sync."
+	_row(grid, "Genome", sym_check)
 	pop_spin = _spin(10, 300, 100, 10)
 	_row(grid, "Population", pop_spin)
 	trial_spin = _spin(3, 30, 10, 1)

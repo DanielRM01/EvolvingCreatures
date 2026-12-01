@@ -1,0 +1,104 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Headless evolution: env=land pop=300 gens=100 -> C:/Users/flopp/Desktop/EvolvingCreatures/symmetry_vs_no_symmetry/sims_seed1
+gen   0  best 1.345  mean 0.058  median 0.000  viable 105  best_parts 4  (13s)  discarded { "interpenetrating": 116, "too many parts": 11 }
+gen   1  best 2.444  mean 0.291  median 0.095  viable 226  best_parts 6  (33s)  discarded { "interpenetrating": 55, "too many parts": 1 }
+gen   2  best 2.777  mean 0.601  median 0.671  viable 240  best_parts 2  (64s)  discarded { "interpenetrating": 44, "too many parts": 3 }
+gen   3  best 2.869  mean 0.729  median 0.839  viable 227  best_parts 4  (110s)  discarded { "interpenetrating": 61, "too many parts": 1 }
+gen   4  best 2.994  mean 0.933  median 0.991  viable 229  best_parts 2  (140s)  discarded { "interpenetrating": 49, "blow-up (joint)": 1, "too many parts": 1 }
+gen   5  best 3.064  mean 1.113  median 1.207  viable 232  best_parts 2  (166s)  discarded { "interpenetrating": 49 }
+gen   6  best 4.098  mean 1.345  median 1.461  viable 234  best_parts 3  (193s)  discarded { "interpenetrating": 45 }
+gen   7  best 5.844  mean 1.500  median 1.641  viable 233  best_parts 4  (219s)  discarded { "interpenetrating": 47 }
+gen   8  best 5.844  mean 1.853  median 2.077  viable 238  best_parts 4  (258s)  discarded { "interpenetrating": 44 }
+gen   9  best 5.844  mean 2.426  median 2.732  viable 254  best_parts 4  (290s)  discarded { "interpenetrating": 43 }
+gen  10  best 6.024  mean 2.579  median 3.109  viable 258  best_parts 3  (322s)  discarded { "interpenetrating": 38, "blow-up (joint)": 1 }
+gen  11  best 6.436  mean 2.789  median 3.523  viable 256  best_parts 3  (355s)  discarded { "interpenetrating": 39 }
+gen  12  best 6.436  mean 3.194  median 3.974  viable 271  best_parts 3  (399s)  discarded { "interpenetrating": 23, "too many parts": 2 }
+gen  13  best 6.532  mean 3.197  median 3.941  viable 256  best_parts 3  (428s)  discarded { "interpenetrating": 38, "too many parts": 1 }
+gen  14  best 6.893  mean 3.836  median 4.862  viable 267  best_parts 3  (456s)  discarded { "interpenetrating": 24, "too many parts": 1 }
+gen  15  best 7.605  mean 3.826  median 4.916  viable 266  best_parts 4  (493s)  discarded { "interpenetrating": 29 }
+gen  16  best 7.605  mean 4.142  median 5.108  viable 268  best_parts 4  (537s)  discarded { "interpenetrating": 23 }
+gen  17  best 7.605  mean 4.066  median 4.862  viable 261  best_parts 4  (574s)  discarded { "interpenetrating": 26 }
+gen  18  best 7.605  mean 4.298  median 5.261  viable 272  best_parts 4  (621s)  discarded { "interpenetrating": 23 }
+gen  19  best 8.162  mean 4.288  median 5.282  viable 264  best_parts 3  (656s)  discarded { "interpenetrating": 26, "too many parts": 1 }
+gen  20  best 8.404  mean 4.450  median 5.444  viable 269  best_parts 3  (700s)  discarded { "interpenetrating": 24, "too many parts": 2 }
+gen  21  best 8.404  mean 4.693  median 5.752  viable 264  best_parts 3  (741s)  discarded { "interpenetrating": 23, "too many parts": 1 }
+gen  22  best 8.404  mean 5.073  median 6.253  viable 266  best_parts 3  (771s)  discarded { "too many parts": 1, "interpenetrating": 21, "blow-up (speed)": 1 }
+gen  23  best 8.404  mean 5.334  median 7.003  viable 276  best_parts 3  (803s)  discarded { "interpenetrating": 16, "too many parts": 1 }
+gen  24  best 8.638  mean 5.969  median 7.460  viable 279  best_parts 4  (839s)  discarded { "interpenetrating": 15 }
+gen  25  best 8.638  mean 5.977  median 7.389  viable 277  best_parts 4  (875s)  discarded { "interpenetrating": 18, "too many parts": 1 }
+gen  26  best 8.727  mean 6.242  median 7.654  viable 283  best_parts 4  (909s)  discarded { "interpenetrating": 15 }
+gen  27  best 8.727  mean 6.202  median 7.564  viable 277  best_parts 4  (941s)  discarded { "interpenetrating": 19 }
+gen  28  best 8.727  mean 5.560  median 7.261  viable 280  best_parts 4  (974s)  discarded { "interpenetrating": 17, "too many parts": 1 }
+gen  29  best 8.727  mean 5.839  median 7.484  viable 274  best_parts 4  (1017s)  discarded { "interpenetrating": 22 }
+gen  30  best 8.727  mean 5.544  median 7.210  viable 268  best_parts 4  (1052s)  discarded { "interpenetrating": 27, "too many parts": 4 }
+gen  31  best 8.874  mean 5.773  median 7.241  viable 271  best_parts 4  (1090s)  discarded { "interpenetrating": 25, "too many parts": 1 }
+gen  32  best 8.874  mean 5.777  median 7.350  viable 269  best_parts 4  (1139s)  discarded { "interpenetrating": 27, "too many parts": 1 }
+gen  33  best 9.195  mean 5.550  median 7.484  viable 262  best_parts 4  (1177s)  discarded { "interpenetrating": 32, "too many parts": 5 }
+gen  34  best 9.195  mean 5.735  median 7.545  viable 271  best_parts 4  (1218s)  discarded { "interpenetrating": 26, "too many parts": 1 }
+gen  35  best 9.195  mean 5.882  median 7.567  viable 270  best_parts 4  (1265s)  discarded { "interpenetrating": 28 }
+gen  36  best 9.195  mean 5.931  median 7.707  viable 262  best_parts 4  (1311s)  discarded { "interpenetrating": 36, "too many parts": 1 }
+gen  37  best 9.195  mean 5.549  median 7.571  viable 264  best_parts 4  (1351s)  discarded { "interpenetrating": 33, "too many parts": 1 }
+gen  38  best 9.195  mean 5.745  median 7.558  viable 271  best_parts 4  (1408s)  discarded { "interpenetrating": 28 }
+gen  39  best 9.195  mean 5.773  median 7.571  viable 271  best_parts 4  (1451s)  discarded { "interpenetrating": 26 }
+gen  40  best 9.195  mean 5.666  median 7.552  viable 268  best_parts 4  (1495s)  discarded { "interpenetrating": 31 }
+gen  41  best 9.195  mean 5.619  median 7.567  viable 266  best_parts 4  (1544s)  discarded { "interpenetrating": 33 }
+gen  42  best 9.195  mean 5.736  median 7.429  viable 269  best_parts 4  (1588s)  discarded { "interpenetrating": 30 }
+gen  43  best 9.195  mean 5.842  median 7.553  viable 274  best_parts 4  (1643s)  discarded { "interpenetrating": 23, "too many parts": 1 }
+gen  44  best 9.195  mean 5.485  median 7.330  viable 266  best_parts 4  (1686s)  discarded { "interpenetrating": 31, "too many parts": 2 }
+gen  45  best 9.195  mean 5.823  median 7.644  viable 264  best_parts 4  (1734s)  discarded { "interpenetrating": 33 }
+gen  46  best 9.195  mean 5.799  median 7.580  viable 269  best_parts 4  (1783s)  discarded { "interpenetrating": 28, "too many parts": 3 }
+gen  47  best 9.195  mean 5.940  median 7.585  viable 274  best_parts 4  (1828s)  discarded { "interpenetrating": 25 }
+gen  48  best 9.195  mean 5.764  median 7.622  viable 267  best_parts 4  (1892s)  discarded { "interpenetrating": 31, "too many parts": 1 }
+gen  49  best 9.195  mean 5.492  median 7.473  viable 270  best_parts 4  (1966s)  discarded { "interpenetrating": 30 }
+gen  50  best 9.195  mean 5.797  median 7.596  viable 277  best_parts 4  (2048s)  discarded { "interpenetrating": 22, "too many parts": 1 }
+gen  51  best 9.195  mean 5.580  median 7.530  viable 263  best_parts 4  (2125s)  discarded { "interpenetrating": 34 }
+gen  52  best 9.195  mean 5.769  median 7.892  viable 269  best_parts 4  (2194s)  discarded { "interpenetrating": 30, "too many parts": 1 }
+gen  53  best 9.195  mean 5.631  median 7.887  viable 260  best_parts 4  (2248s)  discarded { "interpenetrating": 36, "too many parts": 1 }
+gen  54  best 9.195  mean 5.982  median 7.976  viable 268  best_parts 4  (2316s)  discarded { "interpenetrating": 30 }
+gen  55  best 9.195  mean 5.872  median 7.905  viable 268  best_parts 4  (2363s)  discarded { "interpenetrating": 28, "too many parts": 3 }
+gen  56  best 9.195  mean 6.174  median 8.021  viable 285  best_parts 4  (2406s)  discarded { "interpenetrating": 15 }
+gen  57  best 9.195  mean 6.094  median 8.082  viable 268  best_parts 4  (2457s)  discarded { "interpenetrating": 30, "too many parts": 1 }
+gen  58  best 9.195  mean 6.011  median 8.021  viable 266  best_parts 4  (2496s)  discarded { "interpenetrating": 32, "too many parts": 2 }
+gen  59  best 9.195  mean 6.144  median 8.021  viable 270  best_parts 4  (2537s)  discarded { "interpenetrating": 27, "too many parts": 1 }
+gen  60  best 9.195  mean 6.038  median 8.137  viable 271  best_parts 4  (2584s)  discarded { "interpenetrating": 26, "too many parts": 1 }
+gen  61  best 9.195  mean 5.804  median 8.018  viable 264  best_parts 4  (2622s)  discarded { "interpenetrating": 34, "too many parts": 1 }
+gen  62  best 9.286  mean 6.211  median 8.251  viable 276  best_parts 4  (2666s)  discarded { "interpenetrating": 20, "too many parts": 1 }
+gen  63  best 9.286  mean 6.206  median 8.137  viable 270  best_parts 4  (2711s)  discarded { "interpenetrating": 30 }
+gen  64  best 9.359  mean 6.190  median 8.100  viable 275  best_parts 4  (2752s)  discarded { "interpenetrating": 22 }
+gen  65  best 9.359  mean 6.268  median 8.174  viable 273  best_parts 4  (2793s)  discarded { "interpenetrating": 26, "too many parts": 1 }
+gen  66  best 9.359  mean 6.007  median 8.107  viable 265  best_parts 4  (2838s)  discarded { "interpenetrating": 34 }
+gen  67  best 9.359  mean 6.494  median 8.265  viable 275  best_parts 4  (2881s)  discarded { "interpenetrating": 23, "too many parts": 1 }
+gen  68  best 9.359  mean 6.132  median 8.087  viable 268  best_parts 4  (2922s)  discarded { "interpenetrating": 29, "too many parts": 1 }
+gen  69  best 9.359  mean 5.930  median 8.082  viable 263  best_parts 4  (2963s)  discarded { "interpenetrating": 35, "too many parts": 1 }
+gen  70  best 9.359  mean 6.343  median 8.107  viable 273  best_parts 4  (3010s)  discarded { "interpenetrating": 26 }
+gen  71  best 9.359  mean 6.097  median 8.038  viable 272  best_parts 4  (3051s)  discarded { "interpenetrating": 27 }
+gen  72  best 9.359  mean 6.483  median 8.251  viable 271  best_parts 4  (3091s)  discarded { "interpenetrating": 28 }
+gen  73  best 9.359  mean 6.512  median 8.265  viable 274  best_parts 4  (3137s)  discarded { "interpenetrating": 25 }
+gen  74  best 9.359  mean 6.112  median 8.090  viable 269  best_parts 4  (3180s)  discarded { "interpenetrating": 30 }
+gen  75  best 9.359  mean 6.098  median 8.196  viable 276  best_parts 4  (3221s)  discarded { "interpenetrating": 22 }
+gen  76  best 9.359  mean 6.323  median 8.265  viable 272  best_parts 4  (3262s)  discarded { "interpenetrating": 26, "too many parts": 1 }
+gen  77  best 9.359  mean 6.334  median 8.251  viable 274  best_parts 4  (3311s)  discarded { "interpenetrating": 25, "too many parts": 1 }
+gen  78  best 9.359  mean 6.416  median 8.251  viable 277  best_parts 4  (3353s)  discarded { "interpenetrating": 21, "too many parts": 1 }
+gen  79  best 9.359  mean 5.953  median 8.047  viable 274  best_parts 4  (3393s)  discarded { "interpenetrating": 25 }
+gen  80  best 9.359  mean 6.141  median 8.196  viable 272  best_parts 4  (3440s)  discarded { "interpenetrating": 25, "too many parts": 2 }
+gen  81  best 9.359  mean 6.478  median 8.264  viable 280  best_parts 4  (3487s)  discarded { "interpenetrating": 19, "too many parts": 1 }
+gen  82  best 9.359  mean 6.367  median 8.251  viable 276  best_parts 4  (3529s)  discarded { "interpenetrating": 22 }
+gen  83  best 9.359  mean 6.823  median 8.305  viable 289  best_parts 4  (3581s)  discarded { "interpenetrating": 10 }
+gen  84  best 9.359  mean 6.109  median 8.251  viable 266  best_parts 4  (3624s)  discarded { "interpenetrating": 31 }
+gen  85  best 9.359  mean 6.668  median 8.293  viable 280  best_parts 4  (3666s)  discarded { "interpenetrating": 16, "too many parts": 3 }
+gen  86  best 9.359  mean 6.285  median 8.196  viable 274  best_parts 4  (3710s)  discarded { "interpenetrating": 24, "too many parts": 1 }
+gen  87  best 9.359  mean 6.327  median 8.274  viable 272  best_parts 4  (3757s)  discarded { "interpenetrating": 27, "too many parts": 1 }
+gen  88  best 9.359  mean 6.354  median 8.196  viable 269  best_parts 4  (3797s)  discarded { "interpenetrating": 30 }
+gen  89  best 9.359  mean 6.242  median 8.107  viable 269  best_parts 4  (3836s)  discarded { "interpenetrating": 30 }
+gen  90  best 9.359  mean 6.551  median 8.251  viable 278  best_parts 4  (3885s)  discarded { "interpenetrating": 22 }
+gen  91  best 9.359  mean 6.420  median 8.251  viable 275  best_parts 4  (3927s)  discarded { "interpenetrating": 25 }
+gen  92  best 9.359  mean 6.281  median 8.265  viable 269  best_parts 4  (3967s)  discarded { "interpenetrating": 30, "too many parts": 1 }
+gen  93  best 9.359  mean 6.055  median 8.107  viable 268  best_parts 4  (4006s)  discarded { "interpenetrating": 29, "too many parts": 1 }
+gen  94  best 9.359  mean 6.142  median 8.107  viable 275  best_parts 4  (4055s)  discarded { "interpenetrating": 23, "too many parts": 1 }
+gen  95  best 9.359  mean 6.040  median 8.102  viable 271  best_parts 4  (4095s)  discarded { "interpenetrating": 25, "too many parts": 1 }
+gen  96  best 9.359  mean 6.402  median 8.265  viable 272  best_parts 4  (4135s)  discarded { "interpenetrating": 27 }
+gen  97  best 9.359  mean 6.038  median 8.168  viable 274  best_parts 4  (4177s)  discarded { "too many parts": 1, "interpenetrating": 25 }
+gen  98  best 9.359  mean 6.126  median 8.251  viable 271  best_parts 4  (4215s)  discarded { "interpenetrating": 29 }
+gen  99  best 9.359  mean 5.803  median 8.047  viable 268  best_parts 4  (4251s)  discarded { "interpenetrating": 31 }
+done. best ever 9.359 (gen 64)

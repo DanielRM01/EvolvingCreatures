@@ -5,9 +5,14 @@ extends RefCounted
 
 static var rng := RandomNumberGenerator.new()
 
+## SYMMETRY SWITCH. false = Sims (1994): no symmetric gene is ever created or
+## mutated, and runs are identical to before. true = new connections may carry the
+## `symmetric` gene and mutation can flip it (see MorphConnection.symmetric).
+static var symmetry_enabled := false
+
 # --- Morphology (outer graph) -------------------------------------------------
 const DIM_MIN := 0.12          # box side length bounds (metres)
-const DIM_MAX := 1.0
+const DIM_MAX := 2.0
 const JOINT_LIMIT_MIN := 0.15  # radians, per degree of freedom (+/- limit)
 const JOINT_LIMIT_MAX := 1.5
 const RECURSIVE_LIMIT_MIN := 1

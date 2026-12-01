@@ -1,0 +1,379 @@
+{
+  "global_neurons": [],
+  "id": 15468,
+  "nodes": [
+    {
+      "connections": [
+        {
+          "face": 3,
+          "orientation": [
+            0.297823846340179,
+            0.14216086268425,
+            -2.16616487503052
+          ],
+          "pos": [
+            -0.647285044193268,
+            -0.114478163421154
+          ],
+          "reflect": false,
+          "scale": 1.25930289840392,
+          "symmetric": false,
+          "terminal_only": false,
+          "to": 1
+        },
+        {
+          "face": 4,
+          "orientation": [
+            0.432113230228424,
+            -0.297063946723938,
+            2.66691517829895
+          ],
+          "pos": [
+            0.658050179481506,
+            -0.530981421470642
+          ],
+          "reflect": false,
+          "scale": 0.969692409038544,
+          "symmetric": false,
+          "terminal_only": false,
+          "to": 3
+        },
+        {
+          "face": 4,
+          "orientation": [
+            0.611447632312775,
+            -0.300343215465546,
+            -1.72344374656677
+          ],
+          "pos": [
+            0.258368492126465,
+            0.295643210411072
+          ],
+          "reflect": true,
+          "scale": 0.823285341262817,
+          "symmetric": false,
+          "terminal_only": true,
+          "to": 2
+        }
+      ],
+      "dims": [
+        1.65222883224487,
+        0.137472257018089,
+        0.978448927402496
+      ],
+      "effectors": [
+        {
+          "conn": 0,
+          "index": 4,
+          "src": 3,
+          "weight": -1.23352385266273
+        },
+        {
+          "conn": 0,
+          "index": 6,
+          "src": 4,
+          "weight": 2.20876789093018
+        },
+        {
+          "conn": 0,
+          "index": 0,
+          "src": 1,
+          "weight": 2.45276927947998
+        }
+      ],
+      "joint": "universal",
+      "limits": [
+        0.339770346879959,
+        0.590430498123169,
+        0.733995795249939
+      ],
+      "neurons": [
+        {
+          "fn": "expt",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 7,
+              "src": 6,
+              "weight": -2.77207827568054
+            }
+          ]
+        }
+      ],
+      "recursive_limit": 1
+    },
+    {
+      "connections": [],
+      "dims": [
+        0.57056325674057,
+        0.164558961987495,
+        0.236231222748756
+      ],
+      "effectors": [
+        {
+          "conn": 0,
+          "index": 1,
+          "src": 1,
+          "weight": 1.75433577312907
+        },
+        {
+          "conn": 0,
+          "index": 8,
+          "src": 2,
+          "weight": 2.73254537582397
+        },
+        {
+          "conn": 0,
+          "index": 1,
+          "src": 1,
+          "weight": -2.76623225212097
+        }
+      ],
+      "joint": "revolute",
+      "limits": [
+        1.2035745382309,
+        1.04487955570221,
+        0.391287505626678
+      ],
+      "neurons": [
+        {
+          "fn": "osc-wave",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 0,
+              "src": 1,
+              "weight": 3.0
+            }
+          ]
+        },
+        {
+          "fn": "osc-saw",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 4,
+              "src": 2,
+              "weight": -2.21485757827759
+            }
+          ]
+        },
+        {
+          "fn": "osc-saw",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 2,
+              "src": 2,
+              "weight": -1.94302225112915
+            }
+          ]
+        }
+      ],
+      "recursive_limit": 3
+    },
+    {
+      "connections": [
+        {
+          "face": 4,
+          "orientation": [
+            0.299610555171967,
+            0.211118996143341,
+            -1.84593784809113
+          ],
+          "pos": [
+            0.0735254287719727,
+            -0.0406650304794312
+          ],
+          "reflect": false,
+          "scale": 1.08338689804077,
+          "symmetric": false,
+          "terminal_only": false,
+          "to": 2
+        },
+        {
+          "face": 2,
+          "orientation": [
+            0.239155113697052,
+            -0.143610298633575,
+            -2.69909763336182
+          ],
+          "pos": [
+            0.587263703346252,
+            -0.855268180370331
+          ],
+          "reflect": false,
+          "scale": 0.957006514072418,
+          "symmetric": false,
+          "terminal_only": true,
+          "to": 0
+        }
+      ],
+      "dims": [
+        0.57056325674057,
+        0.149878174066544,
+        0.236231222748756
+      ],
+      "effectors": [
+        {
+          "conn": 0,
+          "index": 1,
+          "src": 1,
+          "weight": 1.42380046844482
+        },
+        {
+          "conn": 0,
+          "index": 2,
+          "src": 1,
+          "weight": 2.73254537582397
+        },
+        {
+          "conn": 0,
+          "index": 1,
+          "src": 1,
+          "weight": -2.76623225212097
+        }
+      ],
+      "joint": "revolute",
+      "limits": [
+        1.02076935768127,
+        1.01314663887024,
+        0.391287505626678
+      ],
+      "neurons": [
+        {
+          "fn": "divide",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 0,
+              "src": 1,
+              "weight": 2.71515607833862
+            },
+            {
+              "conn": 0,
+              "index": 5,
+              "src": 3,
+              "weight": -2.45503163337708
+            }
+          ]
+        },
+        {
+          "fn": "osc-saw",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 4,
+              "src": 2,
+              "weight": -2.21485757827759
+            }
+          ]
+        },
+        {
+          "fn": "osc-saw",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 2,
+              "src": 2,
+              "weight": -1.94302225112915
+            }
+          ]
+        }
+      ],
+      "recursive_limit": 2
+    },
+    {
+      "connections": [
+        {
+          "face": 4,
+          "orientation": [
+            0.299610555171967,
+            0.211118996143341,
+            -1.84593784809113
+          ],
+          "pos": [
+            0.0735254287719727,
+            -0.0406650304794312
+          ],
+          "reflect": false,
+          "scale": 1.08338689804077,
+          "symmetric": false,
+          "terminal_only": false,
+          "to": 3
+        }
+      ],
+      "dims": [
+        0.57056325674057,
+        0.149878174066544,
+        0.273256033658981
+      ],
+      "effectors": [
+        {
+          "conn": 0,
+          "index": 1,
+          "src": 1,
+          "weight": 1.42380046844482
+        },
+        {
+          "conn": 0,
+          "index": 2,
+          "src": 1,
+          "weight": 2.73254537582397
+        },
+        {
+          "conn": 0,
+          "index": 1,
+          "src": 1,
+          "weight": -2.76623225212097
+        }
+      ],
+      "joint": "revolute",
+      "limits": [
+        1.02076935768127,
+        1.01314663887024,
+        0.391287505626678
+      ],
+      "neurons": [
+        {
+          "fn": "log",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 0,
+              "src": 1,
+              "weight": 2.53978199721194
+            }
+          ]
+        },
+        {
+          "fn": "osc-saw",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 4,
+              "src": 2,
+              "weight": -2.21485757827759
+            }
+          ]
+        },
+        {
+          "fn": "osc-saw",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 2,
+              "src": 2,
+              "weight": -1.94302225112915
+            }
+          ]
+        }
+      ],
+      "recursive_limit": 2
+    }
+  ],
+  "origin": "asexual",
+  "parents": [
+    14751
+  ]
+}

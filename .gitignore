@@ -9,3 +9,7 @@ export_credentials.cfg
 .DS_Store
 Thumbs.db
 .vscode/
+
+run_symmetry_vs_no_symmetry.ps1
+
+_backup_before_symmetry

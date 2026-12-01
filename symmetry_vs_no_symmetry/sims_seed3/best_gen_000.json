@@ -1,0 +1,190 @@
+{
+  "global_neurons": [],
+  "id": 203,
+  "nodes": [
+    {
+      "connections": [
+        {
+          "face": 2,
+          "orientation": [
+            -0.0490183234214783,
+            0.0374412536621094,
+            -0.0560600757598877
+          ],
+          "pos": [
+            -0.913160860538483,
+            0.784307599067688
+          ],
+          "reflect": false,
+          "scale": 1.04322731494904,
+          "symmetric": false,
+          "terminal_only": false,
+          "to": 1
+        },
+        {
+          "face": 3,
+          "orientation": [
+            0.608578741550446,
+            -0.436935484409332,
+            -2.26402544975281
+          ],
+          "pos": [
+            0.738839030265808,
+            -0.00505912303924561
+          ],
+          "reflect": true,
+          "scale": 1.09974884986877,
+          "symmetric": false,
+          "terminal_only": false,
+          "to": 1
+        },
+        {
+          "face": 1,
+          "orientation": [
+            -0.609826385974884,
+            0.34914356470108,
+            -1.2482944726944
+          ],
+          "pos": [
+            0.895762801170349,
+            0.435561537742615
+          ],
+          "reflect": false,
+          "scale": 0.914834260940552,
+          "symmetric": false,
+          "terminal_only": true,
+          "to": 1
+        }
+      ],
+      "dims": [
+        1.1575243473053,
+        1.33110010623932,
+        0.445389479398727
+      ],
+      "effectors": [
+        {
+          "conn": 0,
+          "index": 1,
+          "src": 1,
+          "weight": -0.151105165481567
+        },
+        {
+          "conn": 0,
+          "index": 2,
+          "src": 2,
+          "weight": -2.65046238899231
+        },
+        {
+          "conn": 0,
+          "index": 4,
+          "src": 6,
+          "weight": 2.76343536376953
+        }
+      ],
+      "joint": "revolute",
+      "limits": [
+        0.302353978157043,
+        1.09575998783112,
+        0.752318501472473
+      ],
+      "neurons": [
+        {
+          "fn": "min",
+          "inputs": [
+            {
+              "conn": 1,
+              "index": 7,
+              "src": 6,
+              "weight": -0.372393369674683
+            },
+            {
+              "conn": 0,
+              "index": 6,
+              "src": 2,
+              "weight": -1.39601862430573
+            }
+          ]
+        },
+        {
+          "fn": "divide",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 0,
+              "src": 0,
+              "weight": -1.64056050777435
+            },
+            {
+              "conn": 0,
+              "index": 0,
+              "src": 1,
+              "weight": 1.88286256790161
+            }
+          ]
+        }
+      ],
+      "recursive_limit": 1
+    },
+    {
+      "connections": [],
+      "dims": [
+        0.192929238080978,
+        0.379704862833023,
+        0.454695016145706
+      ],
+      "effectors": [
+        {
+          "conn": 0,
+          "index": 4,
+          "src": 4,
+          "weight": -2.79470038414001
+        },
+        {
+          "conn": 0,
+          "index": 0,
+          "src": 0,
+          "weight": -1.999871134758
+        },
+        {
+          "conn": 0,
+          "index": 5,
+          "src": 3,
+          "weight": 2.78584718704224
+        }
+      ],
+      "joint": "spherical",
+      "limits": [
+        0.667578458786011,
+        1.19281196594238,
+        0.612439632415771
+      ],
+      "neurons": [
+        {
+          "fn": "log",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 1,
+              "src": 4,
+              "weight": -0.931624174118042
+            }
+          ]
+        },
+        {
+          "fn": "osc-saw",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 0,
+              "src": 3,
+              "weight": 2.71175050735474
+            }
+          ]
+        }
+      ],
+      "recursive_limit": 2
+    }
+  ],
+  "origin": "random",
+  "parents": []
+}

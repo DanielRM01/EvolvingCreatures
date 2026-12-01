@@ -14,6 +14,10 @@ var orientation := Vector3.ZERO       # euler (pitch, yaw, roll) relative to the
 var scale: float = 1.0                # applied to the whole child sub-tree
 var reflect: bool = false             # mirror the attachment across the parent's local X
 var terminal_only: bool = false
+## Our addition (not in Sims): grow the child twice, once as written and once as a
+## mirror image across the parent's local YZ-plane. One gene -> a mirrored pair of
+## limbs that always mutate together. Only used when GeneParams.symmetry_enabled.
+var symmetric: bool = false
 
 
 static func random(to_idx: int) -> MorphConnection:
@@ -28,6 +32,9 @@ static func random(to_idx: int) -> MorphConnection:
 	c.scale = GeneParams.randf_range(0.8, 1.2)
 	c.reflect = GeneParams.chance(0.3)
 	c.terminal_only = GeneParams.chance(0.15)
+	# Short-circuit: with the switch off no random number is drawn, so Sims-mode
+	# runs with the same seed stay exactly as before.
+	c.symmetric = GeneParams.symmetry_enabled and GeneParams.chance(0.5)
 	return c
 
 
@@ -40,13 +47,15 @@ func copy() -> MorphConnection:
 	c.scale = scale
 	c.reflect = reflect
 	c.terminal_only = terminal_only
+	c.symmetric = symmetric
 	return c
 
 
 func to_dict() -> Dictionary:
 	return {"to": to, "face": face, "pos": [pos.x, pos.y],
 		"orientation": [orientation.x, orientation.y, orientation.z],
-		"scale": scale, "reflect": reflect, "terminal_only": terminal_only}
+		"scale": scale, "reflect": reflect, "terminal_only": terminal_only,
+		"symmetric": symmetric}
 
 
 static func from_dict(d: Dictionary) -> MorphConnection:
@@ -58,4 +67,5 @@ static func from_dict(d: Dictionary) -> MorphConnection:
 	c.scale = float(d.scale)
 	c.reflect = bool(d.reflect)
 	c.terminal_only = bool(d.terminal_only)
+	c.symmetric = bool(d.get("symmetric", false))  # older saved genomes have no such key
 	return c

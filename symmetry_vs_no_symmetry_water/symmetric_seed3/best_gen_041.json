@@ -1,0 +1,194 @@
+{
+  "global_neurons": [
+    {
+      "fn": "expt",
+      "inputs": [
+        {
+          "conn": 0,
+          "index": 8,
+          "src": 9,
+          "weight": -2.45864343643188
+        }
+      ]
+    }
+  ],
+  "id": 10215,
+  "nodes": [
+    {
+      "connections": [
+        {
+          "face": 5,
+          "orientation": [
+            0.776290953159332,
+            -0.644445538520813,
+            2.1471836566925
+          ],
+          "pos": [
+            -0.0673293471336365,
+            -0.228593319654465
+          ],
+          "reflect": false,
+          "scale": 1.01465845108032,
+          "symmetric": true,
+          "terminal_only": false,
+          "to": 1
+        },
+        {
+          "face": 1,
+          "orientation": [
+            -0.430607974529266,
+            0.0629391670227051,
+            -2.0325756072998
+          ],
+          "pos": [
+            0.226045846939087,
+            -0.842491030693054
+          ],
+          "reflect": false,
+          "scale": 1.13876843452454,
+          "symmetric": false,
+          "terminal_only": false,
+          "to": 0
+        }
+      ],
+      "dims": [
+        0.407935440540314,
+        0.380257993936539,
+        1.51736497879028
+      ],
+      "effectors": [
+        {
+          "conn": 0,
+          "index": 8,
+          "src": 2,
+          "weight": 0.334483534097672
+        },
+        {
+          "conn": 0,
+          "index": 4,
+          "src": 6,
+          "weight": 2.76317310333252
+        },
+        {
+          "conn": 0,
+          "index": 3,
+          "src": 6,
+          "weight": -2.96385312080383
+        }
+      ],
+      "joint": "bend-twist",
+      "limits": [
+        0.48742002248764,
+        0.83206981420517,
+        0.683104515075684
+      ],
+      "neurons": [
+        {
+          "fn": "osc-wave",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 0,
+              "src": 0,
+              "weight": 1.66809174674283
+            }
+          ]
+        },
+        {
+          "fn": "osc-saw",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 1,
+              "src": 6,
+              "weight": -0.20295382630483
+            }
+          ]
+        }
+      ],
+      "recursive_limit": 1
+    },
+    {
+      "connections": [
+        {
+          "face": 1,
+          "orientation": [
+            0.467344105243683,
+            -0.57284688949585,
+            3.14159274101257
+          ],
+          "pos": [
+            0.0507102608680725,
+            0.172180533409119
+          ],
+          "reflect": false,
+          "scale": 1.08675718307495,
+          "symmetric": true,
+          "terminal_only": false,
+          "to": 1
+        }
+      ],
+      "dims": [
+        1.17214691638947,
+        0.119999997317791,
+        0.534979641437531
+      ],
+      "effectors": [
+        {
+          "conn": 0,
+          "index": 0,
+          "src": 0,
+          "weight": 0.782760567993629
+        },
+        {
+          "conn": 0,
+          "index": 0,
+          "src": 1,
+          "weight": 0.808895018521251
+        },
+        {
+          "conn": 0,
+          "index": 4,
+          "src": 3,
+          "weight": 2.55856513977051
+        }
+      ],
+      "joint": "universal",
+      "limits": [
+        0.218286097049713,
+        1.5,
+        0.690753400325775
+      ],
+      "neurons": [
+        {
+          "fn": "osc-wave",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 0,
+              "src": 0,
+              "weight": -0.9819531867659
+            }
+          ]
+        },
+        {
+          "fn": "differentiate",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 2,
+              "src": 2,
+              "weight": -0.868651866912842
+            }
+          ]
+        }
+      ],
+      "recursive_limit": 2
+    }
+  ],
+  "origin": "crossover",
+  "parents": [
+    9786,
+    9938
+  ]
+}

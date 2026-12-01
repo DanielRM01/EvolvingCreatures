@@ -58,6 +58,7 @@ static func compile(genome: Genome, ph) -> Brain:
 		var node: MorphNode = genome.nodes[parts[pi].node]
 		for k in node.dof_count():
 			var r := b._resolve(node.effectors[k], genome, parts, pi)
+			r[2] *= b._mirror_sign(genome, parts, pi, k)
 			b.eff_part.append(pi)
 			b.eff_dof.append(k)
 			b.eff_kind.append(r[0])
@@ -124,7 +125,23 @@ func _resolve(inp: NeuralInput, genome: Genome, parts: Array, pi: int) -> Array:
 			ref = inp.conn * SLOTS + inp.index if inp.conn < parts.size() else -1
 	if ref < 0:
 		return [K_CONST, 0, 0.0]
+	if kind == K_SENSOR:
+		w *= _mirror_sign(genome, parts, ref / SLOTS, ref % SLOTS)
 	return [kind, ref, w]
+
+
+## Twins of a symmetric gene must move as mirror images of the original. Mirroring
+## a pose keeps the bend about the joint's X axis but reverses rotations about Y
+## (bend) and Z (twist). So for twin parts the joint-angle sensors and the muscle
+## commands on Y/Z degrees of freedom change sign: the twin's brain sees a mirrored
+## world and produces mirrored motion, in sync with the original.
+func _mirror_sign(genome: Genome, parts: Array, part: int, dof: int) -> float:
+	if part < 0 or part >= parts.size() or not parts[part].twin or dof > 2:
+		return 1.0
+	var axes: Array = MorphNode.JOINT_AXES[genome.nodes[parts[part].node].joint_type]
+	if dof >= axes.size() or axes[dof] == 0:
+		return 1.0
+	return -1.0
 
 
 func _val(kind: int, ref: int, w: float) -> float:

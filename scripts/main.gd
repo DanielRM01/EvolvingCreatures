@@ -37,6 +37,7 @@ func _ready() -> void:
 	var kind := SimEnvironment.Kind.WATER if str(args.get("env", "land")) == "water" else SimEnvironment.Kind.LAND
 	if kind == SimEnvironment.Kind.WATER:
 		hud.env_option.select(1)
+	hud.sym_check.button_pressed = args.has("symmetry")
 	_start_run(kind, int(args.get("pop", "100")), int(args.get("seed", "-1")), 10.0)
 	if args.has("screenshot"):  # e.g. -- --screenshot=user://shot.png --shot_after=20
 		await get_tree().create_timer(float(args.get("shot_after", "10")), true, false, true).timeout
@@ -75,9 +76,10 @@ func _start_run(kind: int, pop: int, seed_value: int, trial_time: float) -> void
 		hud.pause_btn.text = "Pause"
 		hud.replay_btn.text = "Watch best"
 	_make_world(kind, true)
+	GeneParams.symmetry_enabled = hud.sym_check.button_pressed if hud else false
 	manager.population_size = pop
 	manager.trial_time = trial_time
-	var env_name := "land" if kind == SimEnvironment.Kind.LAND else "water"
+	var env_name := ("land" if kind == SimEnvironment.Kind.LAND else "water") + ("_sym" if GeneParams.symmetry_enabled else "")
 	manager.log_dir = "user://runs/%s_%s" % [env_name, Time.get_datetime_string_from_system().replace(":", "-")]
 	manager.generation_done.connect(_on_generation_done)
 	manager.start(env, seed_value)
@@ -88,11 +90,12 @@ func _start_run(kind: int, pop: int, seed_value: int, trial_time: float) -> void
 func _start_headless(args: Dictionary) -> void:
 	var kind := SimEnvironment.Kind.WATER if str(args.get("env", "land")) == "water" else SimEnvironment.Kind.LAND
 	_make_world(kind, false)
+	GeneParams.symmetry_enabled = args.has("symmetry")
 	manager.population_size = int(args.get("pop", "100"))
 	manager.max_generations = int(args.get("gens", "30"))
 	manager.trial_time = float(args.get("trial", "10"))
 	manager.batch_size = mini(31, int(args.get("batch", "30")))
-	var env_name := "land" if kind == SimEnvironment.Kind.LAND else "water"
+	var env_name := ("land" if kind == SimEnvironment.Kind.LAND else "water") + ("_sym" if GeneParams.symmetry_enabled else "")
 	manager.log_dir = str(args.get("out", "user://runs/%s_%s" % [env_name, Time.get_datetime_string_from_system().replace(":", "-")]))
 	manager.generation_done.connect(_on_generation_done)
 	set_sim_speed(1000.0)  # as fast as the CPU allows

@@ -27,7 +27,7 @@ static func random() -> Genome:
 	for i in n_nodes:
 		g.nodes.append(MorphNode.random_for(g, i))
 	var root: MorphNode = g.nodes[0]
-	root.dims = Vector3(GeneParams.randf_range(0.3, 0.8), GeneParams.randf_range(0.2, 0.5), GeneParams.randf_range(0.3, 0.8))
+	root.dims = Vector3(GeneParams.randf_range(0.3, 1.8), GeneParams.randf_range(0.2, 1.5), GeneParams.randf_range(0.3, 1.8))
 	for i in n_nodes:
 		var n_conn := GeneParams.randi_range(1, 3) if i == 0 else GeneParams.randi_range(0, 2)
 		for k in n_conn:
@@ -65,7 +65,7 @@ func param_count() -> int:
 	for n in nodes:
 		c += 3 + 1 + 3 + 1          # dims, joint type, limits, recursive limit
 		c += 3 * 2                  # effector source + weight
-		c += n.connections.size() * 7
+		c += n.connections.size() * (8 if GeneParams.symmetry_enabled else 7)
 		for g in n.neurons:
 			c += 1 + g.inputs.size() * 2
 	for g in global_neurons:
@@ -211,8 +211,9 @@ func describe() -> String:
 		s += "N%d box(%.2f,%.2f,%.2f) %s rec=%d\n" % [i, n.dims.x, n.dims.y, n.dims.z,
 			MorphNode.JOINT_NAMES[n.joint_type], n.recursive_limit]
 		for c in n.connections:
-			s += "   -> N%d face%d scale%.2f%s%s\n" % [c.to, c.face, c.scale,
-				" reflect" if c.reflect else "", " terminal" if c.terminal_only else ""]
+			s += "   -> N%d face%d scale%.2f%s%s%s\n" % [c.to, c.face, c.scale,
+				" reflect" if c.reflect else "", " terminal" if c.terminal_only else "",
+				" symmetric" if c.symmetric else ""]
 		for k in n.neurons.size():
 			s += "   n%d = %s\n" % [k, n.neurons[k].describe()]
 		for k in n.dof_count():

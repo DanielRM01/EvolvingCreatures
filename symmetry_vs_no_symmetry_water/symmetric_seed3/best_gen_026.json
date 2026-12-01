@@ -1,0 +1,193 @@
+{
+  "global_neurons": [
+    {
+      "fn": "expt",
+      "inputs": [
+        {
+          "conn": 0,
+          "index": 8,
+          "src": 9,
+          "weight": -2.45864343643188
+        }
+      ]
+    }
+  ],
+  "id": 6648,
+  "nodes": [
+    {
+      "connections": [
+        {
+          "face": 5,
+          "orientation": [
+            0.776290953159332,
+            -0.800000011920929,
+            2.1471836566925
+          ],
+          "pos": [
+            -0.0673293471336365,
+            -0.828694343566895
+          ],
+          "reflect": false,
+          "scale": 1.01465845108032,
+          "symmetric": true,
+          "terminal_only": false,
+          "to": 1
+        },
+        {
+          "face": 4,
+          "orientation": [
+            0.187105774879456,
+            0.221082270145416,
+            1.7716805934906
+          ],
+          "pos": [
+            -0.894682466983795,
+            0.751993656158447
+          ],
+          "reflect": false,
+          "scale": 1.10270476341248,
+          "symmetric": true,
+          "terminal_only": false,
+          "to": 0
+        }
+      ],
+      "dims": [
+        0.407935440540314,
+        0.380257993936539,
+        1.51736497879028
+      ],
+      "effectors": [
+        {
+          "conn": 0,
+          "index": 8,
+          "src": 2,
+          "weight": 0.228134155273438
+        },
+        {
+          "conn": 0,
+          "index": 4,
+          "src": 6,
+          "weight": 2.76317310333252
+        },
+        {
+          "conn": 0,
+          "index": 3,
+          "src": 6,
+          "weight": -2.96385312080383
+        }
+      ],
+      "joint": "bend-twist",
+      "limits": [
+        0.48742002248764,
+        0.83206981420517,
+        0.683104515075684
+      ],
+      "neurons": [
+        {
+          "fn": "osc-wave",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 0,
+              "src": 0,
+              "weight": 2.2828426361084
+            }
+          ]
+        },
+        {
+          "fn": "osc-saw",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 1,
+              "src": 6,
+              "weight": -0.326257705688477
+            }
+          ]
+        }
+      ],
+      "recursive_limit": 1
+    },
+    {
+      "connections": [
+        {
+          "face": 1,
+          "orientation": [
+            0.467344105243683,
+            -0.57284688949585,
+            3.14159274101257
+          ],
+          "pos": [
+            0.0711655616760254,
+            0.442830562591553
+          ],
+          "reflect": false,
+          "scale": 1.08675718307495,
+          "symmetric": true,
+          "terminal_only": false,
+          "to": 1
+        }
+      ],
+      "dims": [
+        1.00492787361145,
+        0.135300502181053,
+        0.534979641437531
+      ],
+      "effectors": [
+        {
+          "conn": 0,
+          "index": 0,
+          "src": 0,
+          "weight": 0.517227649688721
+        },
+        {
+          "conn": 0,
+          "index": 0,
+          "src": 1,
+          "weight": 0.808895018521251
+        },
+        {
+          "conn": 0,
+          "index": 4,
+          "src": 3,
+          "weight": 2.55856513977051
+        }
+      ],
+      "joint": "universal",
+      "limits": [
+        0.413955211639404,
+        1.29557776451111,
+        0.690753400325775
+      ],
+      "neurons": [
+        {
+          "fn": "osc-saw",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 0,
+              "src": 0,
+              "weight": -1.20817213493499
+            }
+          ]
+        },
+        {
+          "fn": "differentiate",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 2,
+              "src": 2,
+              "weight": -0.868651866912842
+            }
+          ]
+        }
+      ],
+      "recursive_limit": 2
+    }
+  ],
+  "origin": "asexual",
+  "parents": [
+    6475
+  ]
+}

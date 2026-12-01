@@ -64,6 +64,8 @@ static func _mutate_outer(g: Genome, p: float, p_struct: float) -> void:
 				c.reflect = not c.reflect
 			if GeneParams.chance(p):
 				c.terminal_only = not c.terminal_only
+			if GeneParams.symmetry_enabled and GeneParams.chance(p):
+				c.symmetric = not c.symmetric
 			if GeneParams.chance(p_struct):
 				c.to = GeneParams.randi_range(0, g.nodes.size() - 1)
 	# 4. Add / remove connections.

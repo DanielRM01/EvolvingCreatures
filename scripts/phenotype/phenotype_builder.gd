@@ -9,6 +9,10 @@ extends RefCounted
 ## checked cheaply before anything is put into the physics world.
 
 const MIRROR := Basis(Vector3(-1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1))
+## A symmetric twin's key in PartSpec.children. The brain addresses children by
+## connection index, so "my child via connection i" always means the original
+## copy; the twin is reachable only through its own parent/child links.
+const TWIN_KEY := 1000
 
 
 class PartSpec:
@@ -20,6 +24,7 @@ class PartSpec:
 	var joint_local: Basis       # joint frame expressed in the parent's local frame
 	var children := {}           # outgoing connection index -> child part instance
 	var depth: int = 0
+	var twin := false            # grown as (or under) the mirror copy of a symmetric gene
 
 
 class Phenotype:
@@ -31,7 +36,7 @@ class Phenotype:
 static func develop(genome: Genome, max_parts: int) -> Phenotype:
 	var ph := Phenotype.new()
 	var counts := {}
-	_grow(genome, ph, 0, Transform3D.IDENTITY, 1.0, false, counts, -1, Transform3D.IDENTITY, Basis.IDENTITY, max_parts, 0)
+	_grow(genome, ph, 0, Transform3D.IDENTITY, 1.0, false, counts, -1, Transform3D.IDENTITY, Basis.IDENTITY, max_parts, 0, false)
 	if not ph.overflow:
 		ph.interpenetrating = _any_interpenetration(ph)
 	return ph
@@ -44,7 +49,7 @@ static func _node_dims(genome: Genome, node_idx: int, acc_scale: float) -> Vecto
 
 static func _grow(genome: Genome, ph: Phenotype, node_idx: int, xform: Transform3D, acc_scale: float,
 		mirrored: bool, counts: Dictionary, parent_part: int, joint_xform: Transform3D,
-		joint_local: Basis, max_parts: int, depth: int) -> int:
+		joint_local: Basis, max_parts: int, depth: int, twin: bool) -> int:
 	if ph.parts.size() >= max_parts:
 		ph.overflow = true
 		return -1
@@ -57,6 +62,7 @@ static func _grow(genome: Genome, ph: Phenotype, node_idx: int, xform: Transform
 	spec.joint_xform = joint_xform
 	spec.joint_local = joint_local
 	spec.depth = depth
+	spec.twin = twin
 	var my_idx := ph.parts.size()
 	ph.parts.append(spec)
 
@@ -86,21 +92,34 @@ static func _grow(genome: Genome, ph: Phenotype, node_idx: int, xform: Transform
 		p[t1] = c.pos.x * half[t1] * 0.9
 		p[t2] = c.pos.y * half[t2] * 0.9
 		var face_basis := Basis(ex, nrm.cross(ex), nrm)
-		var frame := face_basis * Basis.from_euler(c.orientation)
-		# Reflection: mirror across the parent's local X. Mirroring is inherited by
-		# the sub-tree so a reflected limb is an exact mirror image of its twin.
-		var flip: bool = mirrored != c.reflect
-		if flip:
-			p = MIRROR * p
-			frame = MIRROR * frame * MIRROR
-		frame = frame.orthonormalized()
-		var child_local := Transform3D(frame, p + frame.z * (child_dims.z * 0.5 + 0.01))
-		var child_xform := xform * child_local
-		var jx := xform * Transform3D(frame, p)
-		var child_idx := _grow(genome, ph, c.to, child_xform, child_scale, flip, counts,
-			my_idx, jx, frame, max_parts, depth + 1)
-		if child_idx >= 0:
-			spec.children[ci] = child_idx
+		var frame0 := face_basis * Basis.from_euler(c.orientation)
+		# copy 0 = the connection as written; copy 1 = its mirror twin (symmetric
+		# gene). A twin is skipped when the attachment lies on the mirror plane: it
+		# would land on top of the original, and such a limb is symmetric already.
+		var copies := 1
+		if c.symmetric and 2.0 * absf(p.x) >= maxf(child_dims.x, child_dims.y):
+			copies = 2
+		for copy_i in copies:
+			# Reflection: mirror across the parent's local X. Mirroring is inherited
+			# by the sub-tree so a reflected limb is an exact mirror image of its twin.
+			var flip: bool = mirrored != c.reflect
+			if copy_i == 1:
+				flip = not flip
+			var pc := p
+			var frame := frame0
+			if flip:
+				pc = MIRROR * pc
+				frame = MIRROR * frame * MIRROR
+			frame = frame.orthonormalized()
+			var child_local := Transform3D(frame, pc + frame.z * (child_dims.z * 0.5 + 0.01))
+			var child_xform := xform * child_local
+			var jx := xform * Transform3D(frame, pc)
+			var child_idx := _grow(genome, ph, c.to, child_xform, child_scale, flip, counts,
+				my_idx, jx, frame, max_parts, depth + 1, twin or copy_i == 1)
+			if child_idx >= 0:
+				spec.children[ci + (TWIN_KEY if copy_i == 1 else 0)] = child_idx
+			if ph.overflow:
+				break
 		if ph.overflow:
 			break
 	counts[node_idx] -= 1

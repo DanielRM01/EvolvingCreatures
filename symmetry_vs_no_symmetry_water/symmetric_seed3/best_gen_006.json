@@ -1,0 +1,94 @@
+{
+  "global_neurons": [],
+  "id": 1755,
+  "nodes": [
+    {
+      "connections": [
+        {
+          "face": 1,
+          "orientation": [
+            -0.0720723271369934,
+            0.312291920185089,
+            2.59083390235901
+          ],
+          "pos": [
+            0.850415110588074,
+            -0.325657963752747
+          ],
+          "reflect": false,
+          "scale": 1.099076628685,
+          "symmetric": true,
+          "terminal_only": false,
+          "to": 0
+        }
+      ],
+      "dims": [
+        1.80491495132446,
+        0.264900654554367,
+        0.655049204826355
+      ],
+      "effectors": [
+        {
+          "conn": 0,
+          "index": 0,
+          "src": 1,
+          "weight": 1.77803516387939
+        },
+        {
+          "conn": 0,
+          "index": 0,
+          "src": 0,
+          "weight": -2.42088556289673
+        },
+        {
+          "conn": 0,
+          "index": 3,
+          "src": 3,
+          "weight": -1.72340302213355
+        }
+      ],
+      "joint": "twist-bend",
+      "limits": [
+        0.57435131072998,
+        0.609697103500366,
+        1.13999199867249
+      ],
+      "neurons": [
+        {
+          "fn": "osc-wave",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 0,
+              "src": 0,
+              "weight": 1.28385305404663
+            }
+          ]
+        },
+        {
+          "fn": "max",
+          "inputs": [
+            {
+              "conn": 0,
+              "index": 0,
+              "src": 0,
+              "weight": -2.33908605575562
+            },
+            {
+              "conn": 0,
+              "index": 1,
+              "src": 5,
+              "weight": -1.70047092437744
+            }
+          ]
+        }
+      ],
+      "recursive_limit": 2
+    }
+  ],
+  "origin": "crossover",
+  "parents": [
+    1517,
+    1297
+  ]
+}
