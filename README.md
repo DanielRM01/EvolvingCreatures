@@ -29,7 +29,7 @@ This project builds on the work of others, and we could not have got this far wi
     type    = {{M.Sc.} thesis}
   }
   ```
-- **Silliang Song**, [Evolved_Virtual_Creatures](https://github.com/song88180/Evolved_Virtual_Creatures)
+- **Siliang Song**, [Evolved_Virtual_Creatures](https://github.com/song88180/Evolved_Virtual_Creatures)
   (Python). GDScript's syntax is close to Python's, so his code was an especially useful
   reference when turning Sims's description into working code.
 - **Claude (Anthropic)** helped us set up the implementation for the Godot engine
