@@ -1,15 +1,5 @@
 class_name Mutation
 extends RefCounted
-## Mutation of nested directed graphs, following Sims (1994) section 6.1:
-##  1. node parameters may be altered
-##  2. a new random node is added (garbage-collected later if left unconnected)
-##  3. connection parameters may be altered; connection pointers may be moved
-##  4. new random connections are added / existing ones removed (morphology only)
-##  5. unconnected elements are garbage collected
-## Mutation frequencies are scaled inversely to the graph size so that on average
-## `expected` mutations happen per genome. The outer (morphology) graph is mutated
-## first, then the inner (neural) graphs, since legal neural sources depend on the
-## outer topology.
 
 
 static func mutate(g: Genome, expected: float = 1.5) -> void:
@@ -28,24 +18,21 @@ static func _conn_count(g: Genome) -> int:
 
 
 static func _mutate_outer(g: Genome, p: float, p_struct: float) -> void:
-	# 1. Node parameters.
 	for n: MorphNode in g.nodes:
 		for a in 3:
 			if GeneParams.chance(p):
 				n.dims[a] = GeneParams.mutate_scalar(n.dims[a], GeneParams.DIM_MIN, GeneParams.DIM_MAX)
 			if GeneParams.chance(p):
 				n.joint_limits[a] = GeneParams.mutate_scalar(n.joint_limits[a], GeneParams.JOINT_LIMIT_MIN, GeneParams.JOINT_LIMIT_MAX)
-		if GeneParams.chance(p):  # limited set of legal values -> pick at random
+		if GeneParams.chance(p):
 			n.joint_type = GeneParams.randi_range(0, MorphNode.Joint.size() - 1)
 		if GeneParams.chance(p):
 			n.recursive_limit = clampi(n.recursive_limit + (1 if GeneParams.chance(0.5) else -1),
 				GeneParams.RECURSIVE_LIMIT_MIN, GeneParams.RECURSIVE_LIMIT_MAX)
-	# 2. A new random node is always added; step 5 removes it if nothing points to it.
 	if g.nodes.size() < GeneParams.MAX_NODES:
 		var nn := MorphNode.random_for(g, g.nodes.size())
 		g.nodes.append(nn)
 		nn.randomize_brain(g, g.nodes.size() - 1)
-	# 3. Connection parameters, and occasionally move the pointer.
 	for n: MorphNode in g.nodes:
 		for c: MorphConnection in n.connections:
 			if GeneParams.chance(p):
@@ -68,7 +55,6 @@ static func _mutate_outer(g: Genome, p: float, p_struct: float) -> void:
 				c.symmetric = not c.symmetric
 			if GeneParams.chance(p_struct):
 				c.to = GeneParams.randi_range(0, g.nodes.size() - 1)
-	# 4. Add / remove connections.
 	for n: MorphNode in g.nodes:
 		if n.connections.size() < GeneParams.MAX_CONNECTIONS and GeneParams.chance(p_struct):
 			n.connections.append(MorphConnection.random(GeneParams.randi_range(0, g.nodes.size() - 1)))
@@ -77,17 +63,14 @@ static func _mutate_outer(g: Genome, p: float, p_struct: float) -> void:
 			if not GeneParams.chance(p_struct):
 				keep.append(c)
 		n.connections = keep
-	# Keep the root growing something - a lone box cannot move.
 	if g.nodes[0].connections.is_empty() and GeneParams.chance(0.5):
 		g.nodes[0].connections.append(MorphConnection.random(GeneParams.randi_range(0, g.nodes.size() - 1)))
-	# 5. Garbage collection.
 	g.garbage_collect()
 
 
 static func _mutate_inner(g: Genome, p: float) -> void:
 	for i in g.nodes.size():
 		var n: MorphNode = g.nodes[i]
-		# 2. Add a new neuron (kept only if something ends up reading from it).
 		var new_idx := -1
 		if n.neurons.size() < GeneParams.MAX_NEURONS_PER_NODE:
 			n.neurons.append(NeuronGene.random_for(g, i))
@@ -96,7 +79,6 @@ static func _mutate_inner(g: Genome, p: float) -> void:
 			_mutate_neuron(g, ng, i, p)
 		for k in n.effectors.size():
 			_mutate_input(g, n.effectors, k, i, p)
-		# 5. Garbage-collect the new neuron if it stayed unconnected.
 		if new_idx >= 0 and not _neuron_referenced(g, i, new_idx):
 			n.neurons.remove_at(new_idx)
 	var new_g := -1
@@ -121,7 +103,7 @@ static func _mutate_input(g: Genome, arr: Array, k: int, node_idx: int, p: float
 	var inp: NeuralInput = arr[k]
 	if GeneParams.chance(p):
 		inp.weight = GeneParams.mutate_scalar(inp.weight, GeneParams.WEIGHT_MIN, GeneParams.WEIGHT_MAX, true)
-	if GeneParams.chance(p):  # 3. move the pointer to a random (legal) source
+	if GeneParams.chance(p):
 		var w := inp.weight
 		arr[k] = NeuralInput.random_for(g, node_idx)
 		arr[k].weight = w

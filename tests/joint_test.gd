@@ -1,15 +1,10 @@
 extends Node3D
-## Sanity test: a root box with one child on a revolute joint whose effectors get a
-## constant maximal input. The joint angle must stay inside its limit and the creature
-## must not travel. With SERVO muscles the limb must also settle on its target angle
-## (u * SERVO_TARGET_RANGE * limit): each line prints target vs angle per joint DOF.
-## Run: Godot --headless --path . res://tests/joint_test.tscn [-- twist | spherical]
 
 var env: SimEnvironment
 var cr: Creature
 var steps := 0
-var leg_e0 := -1      # the leg's first effector
-var worst_err := 0.0  # largest |target - angle| over the last second
+var leg_e0 := -1
+var worst_err := 0.0
 
 func _ready() -> void:
 	env = SimEnvironment.new()

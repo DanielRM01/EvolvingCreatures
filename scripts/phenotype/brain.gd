@@ -1,12 +1,5 @@
 class_name Brain
 extends RefCounted
-## Phenotype "brain": the nested neural graphs of every instanced part, wired
-## together (Sims 1994, sections 3.2-3.4). Sensors -> neurons -> effectors.
-##
-## Every input is resolved to (kind, ref, weight):
-##   kind 0 = constant (value = weight), 1 = neuron output[ref], 2 = sensor[ref].
-## References that do not exist in this particular phenotype (e.g. a parent of the
-## root, or a child that was not instanced) read as the constant 0.
 
 const K_CONST := 0
 const K_NEURON := 1
@@ -16,21 +9,20 @@ const SLOTS := GeneParams.SENSOR_SLOTS
 var n_neurons := 0
 var fn := PackedInt32Array()
 var arity := PackedInt32Array()
-var in_kind := PackedInt32Array()   # 3 per neuron
+var in_kind := PackedInt32Array()
 var in_ref := PackedInt32Array()
 var in_w := PackedFloat32Array()
 var out := PackedFloat32Array()
 var nxt := PackedFloat32Array()
-var st := PackedFloat32Array()      # per-neuron state (integrators, oscillators...)
+var st := PackedFloat32Array()
 
-var sensors := PackedFloat32Array() # SLOTS per part, written by the Creature
-# Effectors: one per degree of freedom of every non-root part.
+var sensors := PackedFloat32Array()
 var eff_part := PackedInt32Array()
 var eff_dof := PackedInt32Array()
 var eff_kind := PackedInt32Array()
 var eff_ref := PackedInt32Array()
 var eff_w := PackedFloat32Array()
-var eff_out := PackedFloat32Array()  # in [-1, 1]
+var eff_out := PackedFloat32Array()
 
 var _neuron_base := PackedInt32Array()
 var _global_base := 0
@@ -130,11 +122,6 @@ func _resolve(inp: NeuralInput, genome: Genome, parts: Array, pi: int) -> Array:
 	return [kind, ref, w]
 
 
-## Twins of a symmetric gene must move as mirror images of the original. Mirroring
-## a pose keeps the bend about the joint's X axis but reverses rotations about Y
-## (bend) and Z (twist). So for twin parts the joint-angle sensors and the muscle
-## commands on Y/Z degrees of freedom change sign: the twin's brain sees a mirrored
-## world and produces mirrored motion, in sync with the original.
 func _mirror_sign(genome: Genome, parts: Array, part: int, dof: int) -> float:
 	if part < 0 or part >= parts.size() or not parts[part].twin or dof > 2:
 		return 1.0
@@ -152,7 +139,6 @@ func _val(kind: int, ref: int, w: float) -> float:
 	return w * sensors[ref]
 
 
-## One brain time step. Sims runs two brain steps per physics step.
 func step(dt: float) -> void:
 	for i in n_neurons:
 		var j := i * 3

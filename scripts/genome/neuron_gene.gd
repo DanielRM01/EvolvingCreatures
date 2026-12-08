@@ -1,7 +1,5 @@
 class_name NeuronGene
 extends RefCounted
-## A neuron in the genotype. Sims (1994) section 3.2: neurons can perform diverse
-## functions; the number of inputs depends on the function and is at most three.
 
 enum Fn {
 	SUM, PRODUCT, DIVIDE, SUM_THRESHOLD, GREATER_THAN, SIGN_OF, MIN, MAX, ABS, IF,
@@ -14,12 +12,11 @@ const FN_NAMES := ["sum", "product", "divide", "sum-threshold", "greater-than", 
 const ARITY := [2, 2, 2, 3, 2, 1, 2, 2, 1, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1]
 
 var fn: int = Fn.SUM
-var inputs: Array = []  # Array of NeuralInput, size == ARITY[fn]
+var inputs: Array = []
 
 
 static func random_for(genome, node_idx: int) -> NeuronGene:
 	var g := NeuronGene.new()
-	# Oscillators are the usual source of rhythm, so give them a little extra weight.
 	if GeneParams.chance(0.3):
 		g.fn = [Fn.OSC_WAVE, Fn.OSC_SAW][GeneParams.rng.randi() % 2]
 	else:
@@ -28,7 +25,6 @@ static func random_for(genome, node_idx: int) -> NeuronGene:
 	return g
 
 
-## Resize the input list to the arity of the current function.
 func fit_inputs(genome, node_idx: int) -> void:
 	var want: int = ARITY[fn]
 	while inputs.size() > want:

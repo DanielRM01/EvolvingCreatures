@@ -1,6 +1,5 @@
 class_name Hud
 extends CanvasLayer
-## On-screen controls and statistics.
 
 signal start_requested(kind: int, population: int, seed_value: int, trial_time: float)
 signal pause_toggled

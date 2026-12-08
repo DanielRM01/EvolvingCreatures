@@ -1,35 +1,25 @@
 class_name PhenotypeBuilder
 extends RefCounted
-## Genotype -> phenotype development (Sims 1994, section 2).
-## "A phenotype hierarchy of parts is made from a graph by starting at a defined
-## root-node and synthesizing parts from the node information while tracing through
-## the connections of the graph. The graph can be recurrent."
-##
-## The result is a pure-data description (no physics yet) so viability can be
-## checked cheaply before anything is put into the physics world.
 
 const MIRROR := Basis(Vector3(-1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1))
-## A symmetric twin's key in PartSpec.children. The brain addresses children by
-## connection index, so "my child via connection i" always means the original
-## copy; the twin is reachable only through its own parent/child links.
 const TWIN_KEY := 1000
 
 
 class PartSpec:
-	var node: int                # genotype node this part was grown from
-	var parent: int = -1         # parent part instance (-1 for the root)
+	var node: int
+	var parent: int = -1
 	var dims: Vector3
-	var xform: Transform3D       # rest pose, relative to the creature origin
-	var joint_xform: Transform3D # joint frame (Z = along the child), creature space
-	var joint_local: Basis       # joint frame expressed in the parent's local frame
-	var children := {}           # outgoing connection index -> child part instance
+	var xform: Transform3D
+	var joint_xform: Transform3D
+	var joint_local: Basis
+	var children := {}
 	var depth: int = 0
-	var twin := false            # grown as (or under) the mirror copy of a symmetric gene
+	var twin := false
 
 
 class Phenotype:
-	var parts: Array = []        # Array of PartSpec
-	var overflow := false        # more parts than allowed
+	var parts: Array = []
+	var overflow := false
 	var interpenetrating := false
 
 
@@ -71,15 +61,12 @@ static func _grow(genome: Genome, ph: Phenotype, node_idx: int, xform: Transform
 	var half := spec.dims * 0.5
 	for ci in node.connections.size():
 		var c: MorphConnection = node.connections[ci]
-		# Terminal-only connections are only applied at the end of a recursive chain.
 		if c.terminal_only and k < node.recursive_limit:
 			continue
-		# The recursive limit bounds how often a node appears along the current path.
 		if counts.get(c.to, 0) >= genome.nodes[c.to].recursive_limit:
 			continue
 		var child_scale: float = acc_scale * c.scale
 		var child_dims := _node_dims(genome, c.to, child_scale)
-		# Attachment point on the parent's surface + joint frame (Z = face normal).
 		var axis: int = c.face / 2
 		var sgn: float = 1.0 if c.face % 2 == 0 else -1.0
 		var t1: int = (axis + 1) % 3
@@ -93,15 +80,10 @@ static func _grow(genome: Genome, ph: Phenotype, node_idx: int, xform: Transform
 		p[t2] = c.pos.y * half[t2] * 0.9
 		var face_basis := Basis(ex, nrm.cross(ex), nrm)
 		var frame0 := face_basis * Basis.from_euler(c.orientation)
-		# copy 0 = the connection as written; copy 1 = its mirror twin (symmetric
-		# gene). A twin is skipped when the attachment lies on the mirror plane: it
-		# would land on top of the original, and such a limb is symmetric already.
 		var copies := 1
 		if c.symmetric and 2.0 * absf(p.x) >= maxf(child_dims.x, child_dims.y):
 			copies = 2
 		for copy_i in copies:
-			# Reflection: mirror across the parent's local X. Mirroring is inherited
-			# by the sub-tree so a reflected limb is an exact mirror image of its twin.
 			var flip: bool = mirrored != c.reflect
 			if copy_i == 1:
 				flip = not flip
@@ -126,10 +108,6 @@ static func _grow(genome: Genome, ph: Phenotype, node_idx: int, xform: Transform
 	return my_idx
 
 
-## Sims: "A subset of genotypes will generate creatures whose parts initially
-## interpenetrate ... those creatures with persistent interpenetrations are also
-## discarded." Connected (parent/child) parts may overlap; all other pairs are
-## tested with an oriented-box separating-axis test.
 static func _any_interpenetration(ph: Phenotype) -> bool:
 	var n := ph.parts.size()
 	for i in n:
@@ -138,9 +116,6 @@ static func _any_interpenetration(ph: Phenotype) -> bool:
 			var b: PartSpec = ph.parts[j]
 			if a.parent == j or b.parent == i:
 				continue
-			# Small overlaps are tolerated: the physics engine pushes them apart
-			# gently at the start (Sims' "short simulation ... attempts to repel any
-			# intersecting parts"); only deep, persistent ones are discarded.
 			var ha: Vector3 = a.dims * 0.5
 			var hb: Vector3 = b.dims * 0.5
 			var tol: float = maxf(0.04, 0.3 * minf(ha[ha.min_axis_index()], hb[hb.min_axis_index()]))
@@ -149,7 +124,6 @@ static func _any_interpenetration(ph: Phenotype) -> bool:
 	return false
 
 
-## Returns the minimal penetration depth between two oriented boxes (0 if separated).
 static func obb_penetration(ta: Transform3D, ha: Vector3, tb: Transform3D, hb: Vector3) -> float:
 	var axes := [ta.basis.x, ta.basis.y, ta.basis.z, tb.basis.x, tb.basis.y, tb.basis.z]
 	for i in 3:

@@ -1,40 +1,29 @@
 class_name EvolutionManager
 extends Node3D
-## Runs the genetic algorithm of Sims (1994) section 6:
-##  * a population of genotypes is grown into creatures and evaluated (distance travelled)
-##  * the best `survival_ratio` survive and stay in the population
-##  * survivors fill the remaining slots with offspring, the number of offspring
-##    proportional to fitness
-##  * each child is made 40% asexually (mutation), 30% by crossover, 30% by grafting
-##
-## Evaluation is done in batches: up to 30 creatures simulate at the same time,
-## each on its own physics collision layer so they never touch each other.
 
 signal generation_done(stats: Dictionary)
 signal batch_started(done: int, total: int)
 
 enum Phase { IDLE, SETTLE, TRIAL, REPLAY }
 
-# --- Configuration ---------------------------------------------------------------
 var population_size := 100
 var survival_ratio := 0.2
-var trial_time := 10.0          # simulated seconds per fitness test (Sims: ~10 s)
+var trial_time := 10.0
 var settle_max := 3.0
-var batch_size := 30            # <= 31 (one collision layer each)
-var max_parts := 20             # Sims: creatures with too many parts are removed
-var expected_mutations := 1.5   # average number of mutations per asexual child
-var max_generations := 0        # 0 = run until stopped
+var batch_size := 30
+var max_parts := 20
+var expected_mutations := 1.5
+var max_generations := 0
 var spacing := 5.0
 var log_dir := ""
 
-# --- State -----------------------------------------------------------------------
 var env: SimEnvironment
-var population: Array = []      # Array of Dictionary {genome, fitness, evaluated, parts, note}
+var population: Array = []
 var generation := 0
-var history: Array = []         # one stats Dictionary per generation
+var history: Array = []
 var best_ever := {}
 var phase: int = Phase.IDLE
-var batch: Array = []           # Array of Dictionary {ind, creature, start, mark}
+var batch: Array = []
 var t := 0.0
 var _queue: Array = []
 var _evaluated_this_gen := 0
@@ -96,7 +85,6 @@ func _clear_creatures() -> void:
 func _next_batch() -> void:
 	_clear_creatures()
 	batch.clear()
-	# Keep pulling genomes until at least one viable creature is in the batch.
 	while batch.is_empty():
 		if _queue.is_empty():
 			phase = Phase.IDLE
@@ -111,7 +99,6 @@ func _next_batch() -> void:
 			ind.parts = ph.parts.size()
 			_evaluated_this_gen += 1
 			if ph.overflow or ph.interpenetrating:
-				# Viability check (Sims sec. 5): removed by giving them zero fitness.
 				ind.fitness = 0.0
 				ind.evaluated = true
 				ind.note = "too many parts" if ph.overflow else "interpenetrating"
@@ -153,8 +140,6 @@ func _start_trial() -> void:
 func _physics_process(delta: float) -> void:
 	match phase:
 		Phase.SETTLE:
-			# Sims 5.2: simulate with no friction and no effector forces until the
-			# height of the centre of mass reaches a stable minimum.
 			t += delta
 			var max_v := 0.0
 			for b in batch:
@@ -186,7 +171,7 @@ func _physics_process(delta: float) -> void:
 					env.set_ground_friction(true)
 					b.creature.effectors_enabled = true
 			if t > trial_time * 1.5:
-				replay(_replay_genome)  # loop the replay
+				replay(_replay_genome)
 
 
 func _end_batch() -> void:
@@ -210,9 +195,6 @@ func _finish_generation() -> void:
 	for ind in population:
 		if ind.fitness > 1e-3:
 			positive += 1
-	# Sims: "If the initially generated population has fewer individuals with
-	# positive fitness than the number that should survive, another round of seed
-	# genotypes is generated to replace those with zero fitness."
 	if generation == 0 and positive < n_surv and _reseed_rounds < 5:
 		_reseed_rounds += 1
 		for i in population.size():
@@ -272,8 +254,6 @@ func _log(s: Dictionary) -> void:
 	best_ever.genome.save_json(log_dir.path_join("best_ever.json"))
 
 
-## Sims 6: survivors are kept; their offspring fill the other slots, with the
-## number of offspring proportional to fitness.
 func _reproduce(n_surv: int) -> void:
 	var survivors := population.slice(0, n_surv)
 	var n_children := population_size - n_surv
@@ -288,7 +268,7 @@ func _reproduce(n_surv: int) -> void:
 		counts.append(int(floor(share)))
 		remainders.append(share - floor(share))
 		assigned += int(floor(share))
-	while assigned < n_children:  # largest remainder
+	while assigned < n_children:
 		var best_i := 0
 		for i in remainders.size():
 			if remainders[i] > remainders[best_i]:
@@ -298,7 +278,7 @@ func _reproduce(n_surv: int) -> void:
 		assigned += 1
 	var next := []
 	for s in survivors:
-		next.append(s)  # survivors keep their measured fitness
+		next.append(s)
 	for i in survivors.size():
 		for c in counts[i]:
 			next.append(_individual(_make_child(survivors[i], survivors)))
@@ -325,8 +305,6 @@ func _make_child(parent: Dictionary, survivors: Array) -> Genome:
 		else:
 			child = Mating.graft(p1, p2)
 			child.origin = "graft"
-		# "Offspring from matings are sometimes subjected to mutations afterwards,
-		# but with reduced mutation frequencies."
 		if GeneParams.chance(0.5):
 			Mutation.mutate(child, expected_mutations * 0.5)
 		child.parent_ids = [p1.id, p2.id]
@@ -339,9 +317,6 @@ func _make_child(parent: Dictionary, survivors: Array) -> Genome:
 	return child
 
 
-# --- Viewing helpers ---------------------------------------------------------------
-
-## Show one genome on its own (evolution is suspended until resume_evolution()).
 func replay(g: Genome) -> void:
 	if g == null:
 		return
@@ -378,11 +353,9 @@ func _abort_batch() -> void:
 	for i in range(batch.size() - 1, -1, -1):
 		_queue.push_front(batch[i].ind)
 		_evaluated_this_gen -= 1
-	# also re-queue non-viable ones are already evaluated; nothing else to do
 	batch.clear()
 
 
-## Point the camera should look at: the creature that has travelled furthest.
 func leader_position() -> Vector3:
 	var best := Vector3.ZERO
 	var best_d := -1.0

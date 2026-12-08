@@ -1,23 +1,17 @@
 class_name NeuralInput
 extends RefCounted
-## One signal connection inside a creature's nervous system (inner graph).
-## Sims: "Each input contains a connection to another neuron or a sensor from which
-## to receive a value. Alternatively, an input can simply receive a constant value.
-## The input values are first scaled by weights before being operated on."
-## Connections are allowed inside a part, to its parent part, to its child parts,
-## and to/from the global (part-less) neurons.
 
 enum Src {
-	CONSTANT,       # value = weight
-	LOCAL_NEURON,   # index -> neuron in this node
-	LOCAL_SENSOR,   # index -> sensor slot in this part
-	PARENT_NEURON,  # index -> neuron in the parent part
-	PARENT_SENSOR,  # index -> sensor slot in the parent part
-	CHILD_NEURON,   # conn -> which outgoing connection (child), index -> neuron there
-	CHILD_SENSOR,   # conn -> which child, index -> sensor slot there
-	GLOBAL_NEURON,  # index -> creature-level neuron
-	PART_NEURON,    # (global neurons only) conn = part instance, index = neuron
-	PART_SENSOR,    # (global neurons only) conn = part instance, index = sensor slot
+	CONSTANT,
+	LOCAL_NEURON,
+	LOCAL_SENSOR,
+	PARENT_NEURON,
+	PARENT_SENSOR,
+	CHILD_NEURON,
+	CHILD_SENSOR,
+	GLOBAL_NEURON,
+	PART_NEURON,
+	PART_SENSOR,
 }
 const SRC_NAMES := ["const", "neuron", "sensor", "parent.neuron", "parent.sensor",
 	"child.neuron", "child.sensor", "global", "part.neuron", "part.sensor"]
@@ -60,8 +54,6 @@ func describe() -> String:
 			return "%.2f*%s[%d]" % [weight, SRC_NAMES[src], index]
 
 
-## Random legal input for an element living inside morph node `node_idx`
-## (or for a global neuron when node_idx == -1).
 static func random_for(genome, node_idx: int) -> NeuralInput:
 	var n := NeuralInput.new()
 	n.weight = GeneParams.randf_range(GeneParams.WEIGHT_MIN, GeneParams.WEIGHT_MAX)

@@ -7,9 +7,6 @@ export_credentials.cfg
 
 # OS / editor
 .DS_Store
+._*
 Thumbs.db
 .vscode/
-
-run_symmetry_vs_no_symmetry.ps1
-
-_backup_before_symmetry

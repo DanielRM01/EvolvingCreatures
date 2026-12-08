@@ -1,6 +1,4 @@
 extends Node3D
-## Replays a saved genome headless and prints its trajectory each second.
-## Run: Godot --headless --path . res://tests/replay_test.tscn -- --genome=<path> [--env=water] [--noeff]
 var env: SimEnvironment
 var cr: Creature
 var steps := 0

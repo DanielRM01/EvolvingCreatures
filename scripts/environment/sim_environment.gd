@@ -1,12 +1,5 @@
 class_name SimEnvironment
 extends Node3D
-## The world creatures are evaluated in. Following Kavousanos (2020, sec. 2.3) the
-## fitness function belongs to the environment, so environments are self-contained.
-##
-## LAND  (Sims 5.2): gravity, static ground plane with friction, no viscosity.
-##       Creatures first settle with no friction and no effector forces, so they
-##       cannot gain distance by simply falling over. Fitness ignores vertical motion.
-## WATER (Sims 5.1): gravity off + viscous drag on every moving face.
 
 enum Kind { LAND, WATER }
 
@@ -17,8 +10,6 @@ var viscosity := 0.0
 var contact_sensors := true
 var needs_settling := true
 var ground_friction := 1.0
-## Optional Sims-style bonus for distance covered in the last part of the trial
-## ("continuing movement is rewarded over that from a single initial push").
 var final_phase_weight := 0.0
 
 var _ground_mat: PhysicsMaterial
@@ -58,17 +49,15 @@ func _make_ground() -> void:
 	add_child(body)
 
 
-## Toggled off during the land settling phase.
 func set_ground_friction(enabled: bool) -> void:
 	if _ground_mat:
 		_ground_mat.friction = ground_friction if enabled else 0.0
 
 
-## Fitness = distance travelled by the creature's centre of mass.
 func fitness(start: Vector3, phase_mark: Vector3, end: Vector3) -> float:
 	var d := end - start
 	var dp := end - phase_mark
-	if kind == Kind.LAND:  # vertical component ignored
+	if kind == Kind.LAND:
 		d.y = 0.0
 		dp.y = 0.0
 	return d.length() + final_phase_weight * dp.length()
@@ -77,8 +66,6 @@ func fitness(start: Vector3, phase_mark: Vector3, end: Vector3) -> float:
 func spawn_height() -> float:
 	return 0.02 if kind == Kind.LAND else 3.0
 
-
-# --- Visuals -------------------------------------------------------------------
 
 func _make_visuals() -> void:
 	var we := WorldEnvironment.new()
@@ -111,7 +98,7 @@ func _make_visuals() -> void:
 		mi.mesh = pm
 		var mat := StandardMaterial3D.new()
 		mat.albedo_texture = _checker_texture(Color(0.62, 0.6, 0.52), Color(0.45, 0.43, 0.37))
-		mat.uv1_scale = Vector3(500, 500, 1)  # 1 m checker squares
+		mat.uv1_scale = Vector3(500, 500, 1)
 		mat.roughness = 1.0
 		mat.metallic_specular = 0.1
 		mi.material_override = mat
@@ -126,7 +113,6 @@ func _make_visuals() -> void:
 		e.fog_light_color = Color(0.05, 0.25, 0.38)
 		e.fog_density = 0.025
 		sun.light_color = Color(0.75, 0.9, 1.0)
-		# Floating plankton markers so motion is visible without a ground plane.
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		var sphere := SphereMesh.new()
@@ -147,7 +133,7 @@ func _make_visuals() -> void:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		add_child(mmi)
-		var floor_mi := MeshInstance3D.new()  # visual seabed only, no collision
+		var floor_mi := MeshInstance3D.new()
 		var pm := PlaneMesh.new()
 		pm.size = Vector2(400, 400)
 		floor_mi.mesh = pm

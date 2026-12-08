@@ -1,15 +1,11 @@
 class_name Genome
 extends RefCounted
-## The genotype: a (possibly recurrent) directed graph of MorphNodes whose root is
-## nodes[0], each node holding its own neural sub-graph, plus a set of global
-## neurons "not associated with a specific part, copied only once into the
-## phenotype" (Sims 1994, sections 2-3).
 
-var nodes: Array = []           # Array of MorphNode; nodes[0] is the root
-var global_neurons: Array = []  # Array of NeuronGene
-var id: int = 0                 # bookkeeping only
+var nodes: Array = []
+var global_neurons: Array = []
+var id: int = 0
 var parent_ids: Array = []
-var origin: String = "random"   # random | asexual | crossover | graft
+var origin: String = "random"
 
 static var _next_id: int = 1
 
@@ -19,7 +15,6 @@ static func new_id() -> int:
 	return _next_id - 1
 
 
-## Random genotype "from scratch": random sets of nodes and connections (Sims sec. 6).
 static func random() -> Genome:
 	var g := Genome.new()
 	g.id = new_id()
@@ -37,7 +32,7 @@ static func random() -> Genome:
 			g.nodes[i].connections.append(MorphConnection.random(to))
 	g.garbage_collect()
 	for i in GeneParams.randi_range(0, 2):
-		g.global_neurons.append(NeuronGene.new())  # placeholder so indices exist
+		g.global_neurons.append(NeuronGene.new())
 	for i in g.nodes.size():
 		g.nodes[i].randomize_brain(g, i)
 	for i in g.global_neurons.size():
@@ -58,13 +53,11 @@ func copy() -> Genome:
 	return g
 
 
-## Number of mutable parameters - used to scale mutation frequencies inversely to
-## graph size so that on average a fixed number of mutations happen (Sims 6.1).
 func param_count() -> int:
 	var c := 0
 	for n in nodes:
-		c += 3 + 1 + 3 + 1          # dims, joint type, limits, recursive limit
-		c += 3 * 2                  # effector source + weight
+		c += 3 + 1 + 3 + 1
+		c += 3 * 2
 		c += n.connections.size() * (8 if GeneParams.symmetry_enabled else 7)
 		for g in n.neurons:
 			c += 1 + g.inputs.size() * 2
@@ -73,8 +66,6 @@ func param_count() -> int:
 	return maxi(c, 1)
 
 
-## Remove morph nodes that cannot be reached from the root (Sims 6.1, step 5).
-## Node order is preserved so crossover alignment stays meaningful.
 func garbage_collect() -> void:
 	var reachable := {0: true}
 	var stack := [0]
@@ -102,8 +93,6 @@ func garbage_collect() -> void:
 	nodes = kept
 
 
-## Repair any references made illegal by mating or mutation. Sims: "If the copied
-## connections now point out of bounds ... they are randomly reassigned."
 func sanitize() -> void:
 	for i in nodes.size():
 		var n: MorphNode = nodes[i]
@@ -165,8 +154,6 @@ func complexity() -> int:
 	return c + global_neurons.size()
 
 
-# --- Serialisation --------------------------------------------------------------
-
 func to_dict() -> Dictionary:
 	var ns := []
 	for n in nodes:
@@ -203,7 +190,6 @@ static func load_json(path: String) -> Genome:
 	return Genome.from_dict(d) if d is Dictionary else null
 
 
-## Human-readable listing of the graph (handy for the report).
 func describe() -> String:
 	var s := "Genome #%d (%s) - %d nodes\n" % [id, origin, nodes.size()]
 	for i in nodes.size():

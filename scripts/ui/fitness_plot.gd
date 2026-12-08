@@ -1,6 +1,5 @@
 class_name FitnessPlot
 extends Control
-## Best (gold) and mean (teal) fitness per generation.
 
 var history: Array = []
 

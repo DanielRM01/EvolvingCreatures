@@ -1,22 +1,17 @@
 class_name MorphNode
 extends RefCounted
-## A node of the morphology graph = the description of one kind of rigid part
-## (Sims 1994, section 2). It also contains the part's local neural graph
-## (section 3.4: "the morphological nodes each contain graphs of the neural nodes").
 
 enum Joint { RIGID, REVOLUTE, TWIST, UNIVERSAL, BEND_TWIST, TWIST_BEND, SPHERICAL }
 const JOINT_NAMES := ["rigid", "revolute", "twist", "universal", "bend-twist", "twist-bend", "spherical"]
-## Rotation axes (in the joint frame, Z = along the child) for each degree of freedom.
-## X/Y = bend, Z = twist.
 const JOINT_AXES := [[], [0], [2], [0, 1], [0, 2], [2, 0], [0, 1, 2]]
 
-var dims := Vector3(0.4, 0.3, 0.3)       # box size
-var joint_type: int = Joint.REVOLUTE     # joint connecting this part to its parent
-var joint_limits := Vector3(0.8, 0.8, 0.8)  # +/- limit for DOF slot 0,1,2
+var dims := Vector3(0.4, 0.3, 0.3)
+var joint_type: int = Joint.REVOLUTE
+var joint_limits := Vector3(0.8, 0.8, 0.8)
 var recursive_limit: int = 1
-var neurons: Array = []                  # Array of NeuronGene (local neurons)
-var effectors: Array = []                # 3 NeuralInput, one per possible DOF
-var connections: Array = []              # Array of MorphConnection
+var neurons: Array = []
+var effectors: Array = []
+var connections: Array = []
 
 
 func dof_count() -> int:
@@ -26,14 +21,13 @@ func dof_count() -> int:
 static func random_for(genome, node_idx: int) -> MorphNode:
 	var n := MorphNode.new()
 	n.dims = GeneParams.random_dims()
-	n.joint_type = GeneParams.randi_range(1, Joint.size() - 1)  # avoid rigid at birth
+	n.joint_type = GeneParams.randi_range(1, Joint.size() - 1)
 	n.joint_limits = Vector3(
 		GeneParams.randf_range(0.3, 1.2), GeneParams.randf_range(0.3, 1.2), GeneParams.randf_range(0.3, 1.2))
 	n.recursive_limit = GeneParams.randi_range(1, 3)
 	return n
 
 
-## Neurons/effectors need the final graph topology, so they are filled separately.
 func randomize_brain(genome, node_idx: int) -> void:
 	neurons.clear()
 	for i in GeneParams.randi_range(0, 3):

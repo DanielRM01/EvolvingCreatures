@@ -1,7 +1,5 @@
 class_name OrbitCamera
 extends Camera3D
-## Right-drag (or left-drag) to orbit, wheel to zoom, middle-drag to pan.
-## While `follow` is on, the camera glides after `target_provider.call()`.
 
 var target := Vector3.ZERO
 var distance := 14.0

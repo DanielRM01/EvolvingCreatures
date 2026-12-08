@@ -1,37 +1,15 @@
 extends Node3D
-## Gait audit: does an evolved creature walk / swim, or does it slide / vibrate along?
-## Replays a saved genome exactly the way EvolutionManager scores it (on land: settle
-## without friction and without muscles until still, then a 10 s trial; in water: the
-## 10 s trial starts at once) and prints one line:
-##   fitness   the trial fitness, as in evolution
-##   dist      travel of the centre of mass in the trial (m; horizontal on land)
-##   (land only)
-##   slip      mean horizontal speed of the parts touching the ground / mean speed of
-##             the centre of mass. Feet planted while walking -> well below 1;
-##             dragging or sliding along -> about 1 or more.
-##   drag      fraction of the trial the root (body) part touches the ground
-##   (both)
-##   rev_hz    joint direction reversals per second per muscle (ignoring wiggles under
-##             0.02 rad). A gait or swimming stroke is a few per second; buzzing is
-##             tens (at most 60).
-##   phantom   mean joint speed the physics engine reports minus the speed at which the
-##             joint really moves (rad/s); a physics artifact, should be ~0.
-## Evolved creatures can be sensitive to how they start (even one physics step), so the
-## start must match evolution's for the fitness to come out the same; evaluated alone
-## instead of in a batch of 30, the settle phase can still end at a different moment
-## (evolution waits until the whole batch is still), so land results can differ a bit.
-## Run: Godot --headless --path . res://tests/gait_audit.tscn -- --genome=<path.json> [--env=water]
 
 const TRIAL_TIME := 10.0
-const SETTLE_MAX := 3.0       # s, as EvolutionManager.settle_max
-const TOUCH_HEIGHT := 0.015   # a box corner lower than this (m) touches the ground
-const REVERSAL_MIN := 0.02    # rad; smaller back-and-forth wiggles are not counted
+const SETTLE_MAX := 3.0
+const TOUCH_HEIGHT := 0.015
+const REVERSAL_MIN := 0.02
 
 var env: SimEnvironment
 var cr: Creature
 var args := {}
 var steps := 0
-var trial_start := -1   # step count when the trial started (-1 while settling)
+var trial_start := -1
 var settle_t := 0.0
 var still_t := 0.0
 var start := Vector3.ZERO
@@ -103,7 +81,6 @@ func _physics_process(delta: float) -> void:
 	cr.control_step(delta)
 	steps += 1
 	if trial_start < 0:
-		# Settle phase, same rule as EvolutionManager: until nothing moves vertically.
 		settle_t += delta
 		var max_v := 0.0
 		if cr.valid:
@@ -128,7 +105,6 @@ func _physics_process(delta: float) -> void:
 				if i == 0:
 					root_touch += 1
 	if prev_pose.size() == cr.parts.size() - 1:
-		# Phantom: reported relative angular velocity vs the real pose change.
 		var worst := 0.0
 		for i in range(1, cr.parts.size()):
 			var pb: Basis = prev_pose[i - 1]
@@ -145,7 +121,6 @@ func _physics_process(delta: float) -> void:
 		phantom_sum += worst
 	var nd: int = cr.brain.eff_part.size()
 	if prev_ang.size() == nd:
-		# Reversals: a muscle's joint angle turns back after moving REVERSAL_MIN.
 		for e in nd:
 			var a := _angle(e)
 			var dir := signf(a - prev_ang[e])
@@ -169,7 +144,6 @@ func _physics_process(delta: float) -> void:
 		get_tree().quit()
 
 
-## Store this step's joint poses and angles for the next step's comparisons.
 func _remember() -> void:
 	prev_pose = []
 	for i in range(1, cr.parts.size()):

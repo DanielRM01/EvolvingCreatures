@@ -1,9 +1,4 @@
 extends Node3D
-## Entry point. Two modes:
-##  * interactive (default): pick an environment in the panel and watch evolution
-##  * headless batch run, e.g.
-##      Godot --headless --path <project> -- --run --env=water --pop=100 --gens=50 --seed=1
-##    results go to user://runs/<env>_<time>/ (evolution_log.csv + best genomes)
 
 var env: SimEnvironment
 var manager: EvolutionManager
@@ -15,7 +10,7 @@ var _last_status_t := 0.0
 
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS  # so Space can un-pause
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var args := _parse_args()
 	headless_run = args.has("run")
 	if headless_run:
@@ -39,7 +34,7 @@ func _ready() -> void:
 		hud.env_option.select(1)
 	hud.sym_check.button_pressed = args.has("symmetry")
 	_start_run(kind, int(args.get("pop", "100")), int(args.get("seed", "-1")), 10.0)
-	if args.has("screenshot"):  # e.g. -- --screenshot=user://shot.png --shot_after=20
+	if args.has("screenshot"):
 		await get_tree().create_timer(float(args.get("shot_after", "10")), true, false, true).timeout
 		get_viewport().get_texture().get_image().save_png(str(args.screenshot))
 		get_tree().quit()
@@ -98,7 +93,7 @@ func _start_headless(args: Dictionary) -> void:
 	var env_name := ("land" if kind == SimEnvironment.Kind.LAND else "water") + ("_sym" if GeneParams.symmetry_enabled else "")
 	manager.log_dir = str(args.get("out", "user://runs/%s_%s" % [env_name, Time.get_datetime_string_from_system().replace(":", "-")]))
 	manager.generation_done.connect(_on_generation_done)
-	set_sim_speed(1000.0)  # as fast as the CPU allows
+	set_sim_speed(1000.0)
 	print("Headless evolution: env=%s pop=%d gens=%d -> %s" % [env_name, manager.population_size,
 		manager.max_generations, ProjectSettings.globalize_path(manager.log_dir)])
 	manager.start(env, int(args.get("seed", "-1")))
@@ -158,9 +153,6 @@ func _set_speed(v: float) -> void:
 	set_sim_speed(v)
 
 
-## Speed up simulation without changing the physics time step: Godot scales the
-## physics step by time_scale, so we raise the tick rate by the same factor and the
-## simulated dt stays exactly 1/60 s (results are independent of the speed setting).
 static func set_sim_speed(v: float) -> void:
 	Engine.time_scale = v
 	Engine.physics_ticks_per_second = int(60 * v)

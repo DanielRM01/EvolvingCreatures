@@ -1,27 +1,13 @@
 extends Node3D
-## Physics audit: can a creature move without really using its muscles?
-## Builds random creatures (skipping the ones evolution would discard) and replaces
-## every effector input with a CONSTANT, so each muscle holds one fixed command for the
-## whole run. A creature holding a fixed pose cannot propel itself, so once it has
-## settled (fallen over, found its pose) its centre of mass must stay put. Steady travel
-## means the physics is giving free motion (e.g. joint-limit artifacts), which evolution
-## would exploit as sliding.
-## Also reports "phantom" joint velocity: the joint speed the physics engine reports
-## minus the speed at which the joint pose really changes (should be ~0).
-## In water (--env=water) there is no ground and no gravity: a creature whose muscles
-## hold still cannot swim, so any travel there is free thrust.
-## Run: Godot --headless --path . res://tests/physics_audit.tscn -- [--seed=1] [--n=30] [--env=water]
-## Each creature prints one line; the last line counts those that moved more than
-## MOVE_TOL between SETTLE_TIME and END_TIME.
 
-const SETTLE_TIME := 8.0   # s: time allowed to fall over / settle
-const END_TIME := 15.0     # s
-const MOVE_TOL := 0.02     # m of travel between SETTLE_TIME and END_TIME
+const SETTLE_TIME := 8.0
+const END_TIME := 15.0
+const MOVE_TOL := 0.02
 
 var env: SimEnvironment
 var crs: Array = []
-var prev_pose: Array = []   # per creature: joint poses at the previous step
-var phantom: Array = []     # per creature: mean over time of its worst joint
+var prev_pose: Array = []
+var phantom: Array = []
 var start_com: Array = []
 var steps := 0
 var args := {}
@@ -54,7 +40,7 @@ func _ready() -> void:
 		add_child(cr)
 		var y := env.spawn_height() - (Creature.rest_min_y(ph) if env.has_ground else 0.0)
 		cr.position = Vector3((k % 6) * 8.0, y, (k / 6) * 8.0)
-		cr.build(g, ph, env, 1 + k)  # own collision layer, like the evolution batches
+		cr.build(g, ph, env, 1 + k)
 		cr.effectors_enabled = true
 		crs.append(cr)
 		prev_pose.append([])
@@ -62,7 +48,6 @@ func _ready() -> void:
 		start_com.append(Vector3.ZERO)
 
 
-## Joint i's rotation in its joint frame (identity at rest), like the angle sensors.
 func _pose(cr: Creature, i: int) -> Basis:
 	var pa: CreaturePart = cr.parts[cr.ph.parts[i].parent]
 	return cr.joint_frames[i].inverse() * pa.global_basis.orthonormalized().inverse() \
@@ -83,7 +68,6 @@ func _physics_process(delta: float) -> void:
 			var b := _pose(cr, i)
 			poses.append(b)
 			if prev_pose[c].size() == cr.parts.size() - 1:
-				# How fast the pose really changed since the last step...
 				var pb: Basis = prev_pose[c][i - 1]
 				var d: Quaternion = (b * pb.inverse()).get_rotation_quaternion()
 				if d.w < 0.0:
@@ -91,7 +75,6 @@ func _physics_process(delta: float) -> void:
 				var v := Vector3(d.x, d.y, d.z)
 				var s := v.length()
 				var actual := Vector3.ZERO if s < 1e-7 else v / s * 2.0 * atan2(s, d.w) / delta
-				# ...versus the relative angular velocity the engine reports.
 				var pa: CreaturePart = cr.parts[cr.ph.parts[i].parent]
 				var reported: Vector3 = (pa.global_basis.orthonormalized() * cr.joint_frames[i]).inverse() \
 					* (cr.parts[i].angular_velocity - pa.angular_velocity)
@@ -108,7 +91,7 @@ func _physics_process(delta: float) -> void:
 		var cr: Creature = crs[c]
 		var d: Vector3 = cr.center_of_mass() - start_com[c]
 		if env.has_ground:
-			d.y = 0.0  # on land only horizontal travel counts (it can still sink a bit)
+			d.y = 0.0
 		if d.length() > MOVE_TOL:
 			moved += 1
 		var joints := []
