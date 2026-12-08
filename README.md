@@ -4,8 +4,7 @@ A reimplementation of Karl Sims, *Evolving Virtual Creatures* (SIGGRAPH 1994), i
 Godot 4.7 game engine. It has two additions of our own: muscles that drive joints to target
 angles, and an optional **symmetric gene** that grows mirrored pairs of limbs.
 
-The source code has no comments on purpose. This README explains how every part of the
-code works.
+This README explains how every part of the code works.
 
 ## Acknowledgements
 
